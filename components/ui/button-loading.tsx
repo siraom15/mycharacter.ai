@@ -1,20 +1,16 @@
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { ArrowPathIcon } from "@heroicons/react/24/outline";
 
-interface ButtonLoadingProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+interface ButtonLoadingProps extends ButtonProps {
   children: React.ReactNode;
   isLoading?: boolean;
 }
 
-export function ButtonLoading({
-  children,
-  isLoading=false,
-  ...props
-}: ButtonLoadingProps) {
+/** A button that shows a spinner beside its label and is busy while a request runs. */
+export function ButtonLoading({ children, isLoading = false, disabled, ...props }: ButtonLoadingProps) {
   return (
-    <Button disabled={isLoading} {...props}>
-      {isLoading && <ArrowPathIcon className="mr-2 h-4 w-4 animate-spin" />}
+    <Button disabled={isLoading || disabled} aria-busy={isLoading || undefined} {...props}>
+      {isLoading && <ArrowPathIcon className="h-5 w-5 shrink-0 motion-safe:animate-spin keep-motion" aria-hidden="true" />}
       {children}
     </Button>
   );

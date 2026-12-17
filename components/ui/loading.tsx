@@ -5,48 +5,31 @@ interface LoadingProps extends React.HTMLAttributes<HTMLDivElement> {
   type?: "content" | "card" | "dot";
 }
 
-interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
-  className?: string;
-}
-
-const SkeletonCard = ({ className, ...props }: SkeletonProps) => (
-  <div className={cn(className, "flex flex-col space-y-3")} {...props}>
-    <Skeleton className="h-[125px] w-[250px] rounded-xl" />
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-[250px]" />
-      <Skeleton className="h-4 w-[200px]" />
-    </div>
-  </div>
-);
-
-const SkeletonContent = ({ className, ...props }: SkeletonProps) => (
-  <div className={cn("flex items-center space-x-4")} {...props}>
-    <Skeleton className="h-12 w-12 rounded-full" />
-    <div className="space-y-2">
-      <Skeleton className="h-4 w-[250px]" />
-      <Skeleton className="h-4 w-[200px]" />
-    </div>
-  </div>
-);
-
-const SkeletonDot = ({ className, ...props }: SkeletonProps) => (
-  <div className={cn("flex items-center justify-center min-h-screen p-5 min-w-screen")} {...props}>
-    <div className="flex space-x-2 animate-pulse">
-      {[...Array(3)].map((_, index) => (
-        <div key={index} className="w-3 h-3 bg-teal-400 rounded-full"></div>
+/** Skeletons in the shape of what is coming: a grid of cards, or a page head. */
+export function Loading({ className, type = "content", ...props }: LoadingProps) {
+  if (type === "content") {
+    return (
+      <div className={cn("flex flex-col gap-6 p-10", className)} role="status" aria-label="Loading" {...props}>
+        <Skeleton className="h-12 w-2/3 max-w-[520px]" />
+        <Skeleton className="h-5 w-1/2 max-w-[380px]" />
+        <Skeleton className="mt-6 aspect-[16/7] w-full rounded-card" />
+      </div>
+    );
+  }
+  return (
+    <div
+      className={cn("grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8", className)}
+      role="status"
+      aria-label="Loading"
+      {...props}
+    >
+      {Array.from({ length: 6 }).map((_, i) => (
+        <div key={i} className="flex flex-col gap-3">
+          <Skeleton className="aspect-square w-full rounded-card" />
+          <Skeleton className="h-5 w-3/4" />
+          <Skeleton className="h-4 w-1/2" />
+        </div>
       ))}
     </div>
-  </div>
-);
-
-export function Loading({ type = "dot", ...props }: LoadingProps) {
-  switch (type) {
-    case "content":
-      return <SkeletonContent {...props} />;
-    case "card":
-      return <SkeletonCard {...props} />;
-    case "dot":
-    default:
-      return <SkeletonDot {...props} />;
-  }
+  );
 }

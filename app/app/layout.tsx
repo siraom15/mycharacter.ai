@@ -1,4 +1,3 @@
-import { Navbar } from "@/components/ui/navbar";
 import { Sidebar } from "@/components/ui/sidebar";
 import { createClient } from "@/utils/supabase/server";
 import { Metadata } from "next";
@@ -24,12 +23,9 @@ export default async function AppLayout({
     return redirect("/auth/login");
   }
   return (
-    <>
-      {/* <Navbar isLoggedIn={!!user} /> */}
-      <section className="grid grid-cols-12 min-h-screen border-t">
-        <Sidebar  className="col-span-2"/>
-        <div className="col-span-10 lg:border-l">{children}</div>
-      </section>
-    </>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[272px_minmax(0,1fr)]">
+      <Sidebar />
+      <div className="min-w-0">{children}</div>
+    </div>
   );
 }

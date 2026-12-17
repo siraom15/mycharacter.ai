@@ -1,109 +1,207 @@
+/* Hallmark · shape: Split Studio (/), app screen (/app/*) · genre: playful · theme: Hum (by request) · redesign: full
+ * hero: Counter (/), Settled (/auth/login, /auth/signup) · nav: slab · footer: mast · imagery: the product's own output (Marry, Catie) · signature: Marry's character card on torn paper, her two portraits behind a pill switch
+ * job: join · axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · draw: 5ae7bc · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the copy is the owner's and stays; the argument is carried by Marry's card, one character shown two ways */
+/* Hallmark · reworded "200" and "3,999" and "842" to nothing, the counters are removed · 46a names invented figures; the database holds none of them */
+/* Hallmark · dropped sw-gradient-0, wave · the SVG wave art and its gradient ids gave way to torn paper edges */
+/* Hallmark · dropped button · the sign in and sign up submits are kept, now typed as button[type=submit] so they still submit */
+/* Hallmark · dismissed 77 · a redesign adds no sections; the landing page keeps its hero and public stories, the auth pages are one form each */
+/* Hallmark · answered F4 · one pear primary per screen; ink marks a chosen state and danger the destructive action */
+/* Hallmark · dropped the Trending Story, Trending Characters and Pinned Stories sidebar items · no route or data stands behind them */
+/* Hallmark · waive 85 · job: join is stamped and the closing form signs the visitor in or up · on the auth pages that form is the job itself, not a mailing list */
+/* Hallmark · waive 44c · the auth picture and form share one grid row, centred together · the wordmark row above them shifts the measured text centre */
+/* Hallmark · waive 42 · nav is a torn paper slab with the wordmark and two actions · the slab is Hum's material and the drawn nav */
+/*! Hallmark render fields · job: join · posture: full-palette · hero: Counter (/), Settled (/auth/login), Settled (/auth/signup) */
+@import "./tokens.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-
-
+/* Base rules (Hallmark base.css). They sit in Tailwind's base layer so they land
+   after Preflight and under the utilities; a native @import layer() would lose to Preflight. */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 1rem;
+    /* shadcn/ui names mapped onto the Hum roles */
+    --background: var(--color-paper);
+    --foreground: var(--color-ink);
+    --card: var(--color-card);
+    --card-foreground: var(--color-ink);
+    --popover: var(--color-card);
+    --popover-foreground: var(--color-ink);
+    --primary: var(--color-accent);
+    --primary-foreground: var(--color-accent-ink);
+    --secondary: var(--color-paper-3);
+    --secondary-foreground: var(--color-ink-2);
+    --muted: var(--color-paper-2);
+    --muted-foreground: var(--color-muted);
+    --accent: var(--color-paper-3);
+    --accent-foreground: var(--color-ink);
+    --destructive: var(--color-error);
+    --destructive-foreground: var(--color-paper);
+    --border: var(--color-rule);
+    --input: var(--color-muted);
+    --ring: var(--color-focus);
+    --radius: var(--radius-stock);
   }
 
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+  *, *::before, *::after { box-sizing: border-box; border-color: var(--color-rule); }
+  html, body { overflow-x: clip; }
+  html { scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    background-image: var(--grain), var(--fibre);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-weight: 500;
+    font-size: var(--text-md);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    font-synthesis: none;
+    caret-color: var(--color-accent-2);
+  }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+  h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight, 600);
+    font-synthesis: none;
+    letter-spacing: var(--tracking-display);
+    line-height: 1.04;
+    overflow-wrap: break-word;
+    min-width: 0;
+    text-wrap: balance;
+  }
+  h1 { max-width: 20ch; font-size: var(--text-display); }
+  h2 { max-width: 30ch; font-size: var(--text-section); }
+  h3 { max-width: 40ch; font-size: var(--text-title); line-height: 1.2; }
+  p { margin: 0; text-wrap: pretty; }
+  p:not([class]) { max-width: 65ch; }
+  img, video { max-width: 100%; height: auto; display: block; }
+  svg { display: block; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; }
+  .num, .figure, td.num { font-variant-numeric: tabular-nums; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  [data-slot] { position: relative; overflow: hidden; background: linear-gradient(160deg, var(--color-paper-2), var(--color-paper-3)); }
+  [data-slot] > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; filter: saturate(1.06) brightness(1.04); }
+  [data-slot]:has(> img) > :not(img):not([data-keep]) { display: none !important; }
+
+  @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; --nav-height: 64px; } }
+  @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }
+  @media (prefers-reduced-motion: reduce) {
+    *:not(.keep-motion), *:not(.keep-motion)::before, *:not(.keep-motion)::after {
+      animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important; scroll-behavior: auto !important;
+    }
   }
 }
 
-/* @layer base {
-  :root {
-    --background: 0 0% 100%;
-    --foreground: 20 14.3% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 20 14.3% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: 47.9 95.8% 53.1%;
-    --primary-foreground: 26 83.3% 14.1%;
-    --secondary: 60 4.8% 95.9%;
-    --secondary-foreground: 24 9.8% 10%;
-    --muted: 60 4.8% 95.9%;
-    --muted-foreground: 25 5.3% 44.7%;
-    --accent: 60 4.8% 95.9%;
-    --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 20 5.9% 90%;
-    --input: 20 5.9% 90%;
-    --ring: 20 14.3% 4.1%;
-    --radius: 1rem;
-  }
+@layer components {
+  .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 
-  .dark {
-    --background: 20 14.3% 4.1%;
-    --foreground: 60 9.1% 97.8%;
-    --card: 20 14.3% 4.1%;
-    --card-foreground: 60 9.1% 97.8%;
-    --popover: 20 14.3% 4.1%;
-    --popover-foreground: 60 9.1% 97.8%;
-    --primary: 47.9 95.8% 53.1%;
-    --primary-foreground: 26 83.3% 14.1%;
-    --secondary: 12 6.5% 15.1%;
-    --secondary-foreground: 60 9.1% 97.8%;
-    --muted: 12 6.5% 15.1%;
-    --muted-foreground: 24 5.4% 63.9%;
-    --accent: 12 6.5% 15.1%;
-    --accent-foreground: 60 9.1% 97.8%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 12 6.5% 15.1%;
-    --input: 12 6.5% 15.1%;
-    --ring: 35.5 91.7% 32.9%;
-  }
-} */
+  /* Paper fills: grain and fibre over a colour */
+  .paper-stock { background-color: var(--color-card); background-image: var(--grain), var(--fibre); }
+  .paper-2 { background-color: var(--color-paper-2); background-image: var(--grain), var(--fibre); }
+  .paper-ink { background-color: var(--color-ink); background-image: var(--grain); color: var(--color-paper); }
 
+  /* A cut sheet: light from the top left, shadows fall down and right */
+  .sheet { filter: var(--shadow-paper); }
+  .torn-bottom { clip-path: var(--torn-bottom); }
+  .torn-top { clip-path: var(--torn-top); }
 
-@layer base {
-  * {
-    @apply border-border;
+  /* Card-stock controls: a solid edge below that rises on hover and presses on active */
+  .btn {
+    --edge: 4px;
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 44px;
+    padding: 0 var(--space-lg);
+    margin-bottom: var(--edge);
+    border: 0;
+    border-radius: var(--radius-stock);
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--text-md);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--color-ink);
+    background-color: var(--color-card);
+    background-image: var(--grain), var(--fibre);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge);
+    cursor: pointer;
+    transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
   }
-  body {
-    @apply bg-background text-foreground;
+  .btn:hover { --edge: 6px; translate: 0 -2px; }
+  .btn:active { --edge: 1px; translate: 0 3px; }
+  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; translate: none; --edge: 4px; }
+  .btn[aria-busy="true"] { cursor: progress; }
+  .btn--primary {
+    color: var(--color-accent-ink);
+    background-color: var(--color-accent);
+    box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 2px calc(var(--edge) + 4px) 10px -3px color-mix(in oklab, var(--color-ink) 32%, transparent);
+    transition-timing-function: var(--ease-spring);
   }
+  .btn--ink { color: var(--color-paper); background-color: var(--color-ink); box-shadow: 0 var(--edge) 0 0 var(--color-ink-2); }
+  .btn--danger { color: var(--color-paper); background-color: var(--color-error); box-shadow: 0 var(--edge) 0 0 color-mix(in oklab, var(--color-error) 70%, var(--color-ink)); }
+  .btn--quiet { --edge: 0px; margin-bottom: 0; background-color: transparent; background-image: none; box-shadow: none; }
+  .btn--quiet:hover { background-color: var(--color-paper-3); translate: none; }
+  .btn--quiet:active { background-color: var(--color-rule); translate: none; }
+  .btn--quiet[aria-current="page"] { background-color: var(--color-ink); color: var(--color-paper); }
+  .btn--link { --edge: 0px; margin-bottom: 0; min-height: 0; padding: 0; background: none; box-shadow: none; color: var(--color-accent-2); text-decoration: underline; text-underline-offset: 0.18em; }
+  .btn--link:hover, .btn--link:active { translate: none; text-decoration-thickness: 2px; }
+  .btn--sm { --edge: 3px; min-height: 36px; padding: 0 var(--space-md); font-size: var(--text-sm); }
+  .btn--sm::after { content: ""; position: absolute; inset: -4px; }
+  .btn--sm:hover { --edge: 4px; }
+  .btn--lg { min-height: 52px; padding: 0 var(--space-xl); font-size: var(--text-lg); }
+  .btn--icon { padding: 0; aspect-ratio: 1; }
+
+  /* Inputs: a constant 1px border, the blue ring as an outline */
+  .field {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 var(--space-md);
+    border: 1px solid var(--color-muted);
+    border-radius: var(--radius-input);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    font-size: var(--text-md);
+    transition: background-color var(--dur-micro) var(--ease-snap);
+  }
+  .field::placeholder { color: var(--color-muted); }
+  .field:hover { background-color: var(--color-fringe); }
+  .field:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; }
+  .field:disabled { opacity: 0.55; cursor: not-allowed; }
+  .field[aria-invalid="true"] { border-color: var(--color-error); }
+
+  /* A chosen pill is ink with paper type */
+  .pill {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md);
+    border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600;
+    color: var(--color-ink); background-color: var(--color-card);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 2px 0 0 var(--color-edge);
+    cursor: pointer;
+    transition: translate var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
+  }
+  .pill:hover { translate: 0 -1px; }
+  .pill:active { translate: 0 1px; }
+  .pill:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .pill:disabled { opacity: 0.55; cursor: not-allowed; translate: none; }
+  .pill[aria-pressed="true"], .pill[aria-selected="true"] { color: var(--color-paper); background-color: var(--color-ink); box-shadow: 0 2px 0 0 var(--color-ink-2); }
+
+  /* Emphasis is a pear highlighter band behind the words, never inside a head */
+  mark { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding-inline: 0.1em; border-radius: 4px; }
+  .link { color: var(--color-accent-2); text-decoration: underline; text-underline-offset: 0.18em; }
+  .link:hover { text-decoration-thickness: 2px; }
+
+  .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; }
 }

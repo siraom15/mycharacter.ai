@@ -14,11 +14,13 @@ interface CoverImageProps {
   aspectRatio?: "portrait" | "square";
   /** When given, shows an "Update image" control that passes the chosen file here. */
   onUpload?: (file: File) => Promise<void>;
+  className?: string;
 }
 
 const FALLBACK = "/img/dummy.png";
 
-export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", onUpload }: CoverImageProps) {
+/** A picture on card stock: rounded, still on hover (the card around it gives the feedback). */
+export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", onUpload, className }: CoverImageProps) {
   const inputId = useId();
   const [failed, setFailed] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -37,35 +39,33 @@ export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", 
   };
 
   return (
-    <div className="overflow-hidden rounded-md relative">
-      <Image
-        src={!src || failed ? FALLBACK : src}
-        alt={alt}
-        width={width}
-        height={height}
-        onError={() => setFailed(true)}
+    <div className={cn("flex flex-col gap-4", className)}>
+      <div
         className={cn(
-          "object-cover transition-all hover:scale-105 w-full",
+          "paper-2 relative overflow-hidden rounded-card",
           aspectRatio === "portrait" ? "aspect-[3/4]" : "aspect-square",
         )}
-      />
+      >
+        <Image
+          src={!src || failed ? FALLBACK : src}
+          alt={alt}
+          width={width}
+          height={height}
+          onError={() => setFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      </div>
       {onUpload && (
-        <div className="rounded-full mt-5">
-          <label
-            htmlFor={inputId}
-            className={cn(
-              uploading && "text-gray-500 animate-pulse",
-              "cursor-pointer text-primary-foreground shadow h-9 px-4 py-2 inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors bg-gradient-to-r from-teal-400 to-yellow-400 hover:bg-gradient-to-tr",
-            )}
-          >
-            <PencilSquareIcon className="h-5 w-5 mr-2" />
+        <div>
+          <label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>
+            <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
             {uploading ? "Updating image…" : "Update image"}
           </label>
           <input
             id={inputId}
             type="file"
             accept="image/png,image/jpeg,image/webp,image/gif"
-            className="sr-only"
+            className="visually-hidden"
             onChange={handleFile}
             disabled={uploading}
           />

@@ -1,53 +1,38 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Navbar } from "@/components/ui/navbar";
 import { Toaster } from "@/components/ui/toaster";
-import { Prompt, Montserrat, Poppins } from "next/font/google";
-import { cn } from "@/lib/utils";
-import NextTopLoader from 'nextjs-toploader';
+import NextTopLoader from "nextjs-toploader";
 
 export const metadata: Metadata = {
   title: "MyCharacter.AI",
   description: "Create your own character with AI technology",
 };
 
-const prompt = Prompt({
-  subsets: ["latin"],
-  weight: "500",
-});
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: "600",
-});
-const poppins = Poppins({
-  subsets: ["latin"],
-  weight: "600",
-});
-
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-
   return (
     <html lang="en">
-      <body className={cn("min-h-screen")}>
+      <head>
+        {/* Chillax, Hum's one family, from Fontshare (display swap) */}
+        <link rel="preconnect" href="https://api.fontshare.com" />
+        <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=chillax@500,600&display=swap" />
+      </head>
+      <body>
         <NextTopLoader
-          color="#2dd4bf"
+          color="var(--color-accent-2)"
           initialPosition={0.08}
           crawlSpeed={200}
           height={3}
           crawl={true}
-          showSpinner={true}
-          easing="ease"
+          showSpinner={false}
+          easing="ease-out"
           speed={200}
-          shadow="0 0 10px #fef08a,0 0 5px #fef08a"
+          shadow={false}
         />
-        <main>
-          {/* <Navbar isLoggedIn={!!user} /> */}
-          {children}
-        </main>
+        <main>{children}</main>
         <Toaster />
       </body>
     </html>

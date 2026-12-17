@@ -1,34 +1,23 @@
 import { cn } from "@/lib/utils";
-import {
-  CubeTransparentIcon,
-} from "@heroicons/react/24/outline";
 
 interface EmptyPlaceholderProp extends React.HTMLAttributes<HTMLDivElement> {
   className?: string;
   title: string;
   description: string;
+  /** The one action that fills this space. */
+  action?: React.ReactNode;
 }
 
-export function EmptyPlaceholder({
-  className,
-  title,
-  description,
-  ...props
-}: EmptyPlaceholderProp) {
+/** An empty state on a pale paper well: what is empty, why it matters, one action. */
+export function EmptyPlaceholder({ className, title, description, action, ...props }: EmptyPlaceholderProp) {
   return (
     <div
       {...props}
-      className={cn(
-        className,
-        "flex h-[450px] shrink-0 items-center justify-center rounded-md border border-dashed",
-      )}
+      className={cn("paper-2 flex min-h-[280px] flex-col items-start justify-center gap-3 rounded-card p-10", className)}
     >
-      <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
-        <CubeTransparentIcon className="w-12 h-12 text-gray-400" />
-
-        <h3 className="mt-4 text-lg font-semibold">{title}</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">{description}</p>
-      </div>
+      <h3 className="text-title">{title}</h3>
+      <p className="text-ink-soft max-w-[48ch]">{description}</p>
+      {action ? <div className="mt-3">{action}</div> : null}
     </div>
   );
 }

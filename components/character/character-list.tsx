@@ -31,59 +31,54 @@ export const CharacterList = ({
   );
 
   return (
-    <>
-      <div className="flex w-full justify-between items-center">
-        <h2 className="text-2xl font-semibold tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 text-transparent bg-clip-text">
-          {filteredCharacters.length} Characters
-        </h2>
-        <div className="flex w-full max-w-sm items-center space-x-2 my-2">
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <h2 className="text-2xl num">{filteredCharacters.length} Characters</h2>
+        <div className="flex w-full max-w-sm items-center gap-2">
+          <label htmlFor="character-search" className="visually-hidden">
+            Search characters by name
+          </label>
           <Input
-            type="text"
+            id="character-search"
+            type="search"
             placeholder="Character Name"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           {search && (
-            <Button
-              className=" bg-gradient-to-r from-emerald-400 to-cyan-400 hover:bg-gradient-to-tr"
-              onClick={() => setSearch("")}
-            >
+            <Button variant="outline" onClick={() => setSearch("")}>
               Clear
             </Button>
           )}
         </div>
       </div>
       {isLoading ? (
-        <Loading type="dot" />
+        <Loading type="card" />
       ) : (
-        <div className="grid grid-cols-6 gap-2">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
           {!search && showCreateCharacter && (
-            <CharacterCreationDialog
-              className="w-full min-h[150px]"
-              storyId={storyId}
-              onCreated={onCharacterCreated}
-            />
+            <CharacterCreationDialog className="w-full" storyId={storyId} onCreated={onCharacterCreated} />
           )}
           {filteredCharacters.length > 0 ? (
             filteredCharacters.map((character: Character) => (
               <CharacterCard
                 key={character.id}
                 character={character}
-                className="w-full min-h[150px]"
+                className="w-full"
                 aspectRatio="square"
-                width={150}
-                height={150}
+                width={300}
+                height={300}
               />
             ))
           ) : (
             <EmptyPlaceholder
-              className="col-span-6"
-              title="No characters yet"
-              description="Start by creating a new character."
+              className="col-span-full"
+              title={search ? "No characters match that name" : "No characters yet"}
+              description={search ? "Try another name, or clear the search." : "Start by creating a new character."}
             />
           )}
         </div>
       )}
-    </>
+    </div>
   );
 };

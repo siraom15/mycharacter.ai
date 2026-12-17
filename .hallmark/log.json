@@ -1,0 +1,30 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Split Studio",
+  "theme": "hum",
+  "axes": "light/rounded-sans/chromatic-yellow",
+  "hero": "Counter",
+  "nav": "slab",
+  "footer": "mast",
+  "imagery": "product output (Marry, Catie)",
+  "photos": [],
+  "entry": "/",
+  "fingerprint": "5ae7bc",
+  "sections": [
+   "hero",
+   "public stories (ink band)",
+   "footer"
+  ],
+  "signature": "Marry character card with a portrait pill switch",
+  "waived": [
+   "42",
+   "85",
+   "44c"
+  ],
+  "prompt": "MyCharacter.AI: create stories and AI-generated characters for them",
+  "date": "2026-12-17"
+ }
+]
