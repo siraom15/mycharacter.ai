@@ -1,0 +1,148 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Character, ListMeta, Story, StoryDetail } from "@/interface";
+import { ApiError, fromSupabase, notFound } from "./http";
+import { resolveUrls } from "./storage";
+
+// Row shapes as PostgREST returns them for the selects below.
+type ProfileRow = { id: string; username: string | null } | null;
+type CharacterRow = {
+  id: string;
+  story_id: string;
+  name: string;
+  prompt: string | null;
+  cover: string | null;
+  created_at: string;
+};
+type StoryRow = {
+  id: string;
+  owner: string;
+  name: string;
+  description: string | null;
+  cover: string | null;
+  is_public: boolean;
+  likes: number;
+  views: number;
+  created_at: string;
+  profiles: ProfileRow;
+};
+
+export const STORY_SELECT = "id, owner, name, description, cover, is_public, likes, views, created_at, profiles(id, username)";
+const CHARACTER_SELECT = "id, story_id, name, prompt, cover, created_at";
+
+function toStory(row: StoryRow, urls: Map<string, string>): Story {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description ?? "",
+    cover_url: row.cover ? urls.get(row.cover) ?? null : null,
+    is_public: row.is_public,
+    likes: row.likes,
+    views: row.views,
+    created_at: row.created_at,
+    owner: { id: row.owner, username: row.profiles?.username ?? null },
+  };
+}
+
+function toCharacter(row: CharacterRow, urls: Map<string, string>): Character {
+  return {
+    id: row.id,
+    story_id: row.story_id,
+    name: row.name,
+    prompt: row.prompt ?? "",
+    cover_url: row.cover ? urls.get(row.cover) ?? null : null,
+    created_at: row.created_at,
+  };
+}
+
+export async function toStories(supabase: SupabaseClient, rows: StoryRow[]): Promise<Story[]> {
+  const urls = await resolveUrls(supabase, "images", rows.map((r) => r.cover));
+  return rows.map((r) => toStory(r, urls));
+}
+
+export async function toCharacters(supabase: SupabaseClient, rows: CharacterRow[]): Promise<Character[]> {
+  const urls = await resolveUrls(supabase, "images", rows.map((r) => r.cover));
+  return rows.map((r) => toCharacter(r, urls));
+}
+
+export interface ListOptions {
+  q?: string;
+  limit: number;
+  offset: number;
+}
+
+/**
+ * List stories with a filter applied by the caller (public, mine, saved).
+ * `extraSelect` adds embedded resources the filter needs, e.g. an inner join.
+ */
+export async function listStories(
+  supabase: SupabaseClient,
+  { q, limit, offset }: ListOptions,
+  filter: (query: any) => any,
+  extraSelect = "",
+): Promise<{ data: Story[]; meta: ListMeta }> {
+  let query = supabase
+    .from("stories")
+    .select(extraSelect ? `${STORY_SELECT}, ${extraSelect}` : STORY_SELECT, { count: "exact" });
+  query = filter(query);
+  if (q) query = query.ilike("name", `%${q.replace(/[%_\\]/g, "\\$&")}%`);
+  const { data, error, count } = await query
+    .order("created_at", { ascending: false })
+    .range(offset, offset + limit - 1);
+  if (error) throw fromSupabase(error, "Stories");
+  const stories = await toStories(supabase, (data ?? []) as unknown as StoryRow[]);
+  return { data: stories, meta: { total: count ?? stories.length, limit, offset } };
+}
+
+/** Fetch one visible story with its characters and the caller's like/save state. */
+export async function getStoryDetail(
+  supabase: SupabaseClient,
+  id: string,
+  userId: string | null,
+): Promise<StoryDetail> {
+  const { data, error } = await supabase
+    .from("stories")
+    .select(`${STORY_SELECT}, characters(${CHARACTER_SELECT})`)
+    .eq("id", id)
+    .order("created_at", { referencedTable: "characters", ascending: true })
+    .single();
+  if (error) throw fromSupabase(error, "Story");
+
+  const row = data as unknown as StoryRow & { characters: CharacterRow[] };
+  const urls = await resolveUrls(supabase, "images", [row.cover, ...row.characters.map((c) => c.cover)]);
+
+  let liked = false;
+  let saved = false;
+  if (userId) {
+    const [likeRes, saveRes] = await Promise.all([
+      supabase.from("story_likes").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle(),
+      supabase.from("saved_stories").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle(),
+    ]);
+    liked = !!likeRes.data;
+    saved = !!saveRes.data;
+  }
+
+  return {
+    ...toStory(row, urls),
+    characters: row.characters.map((c) => toCharacter(c, urls)),
+    viewer: { is_owner: userId === row.owner, liked, saved },
+  };
+}
+
+/** Make sure the caller can see the story; returns its owner id, throws 404 otherwise. */
+export async function assertStoryVisible(supabase: SupabaseClient, id: string): Promise<string> {
+  const { data, error } = await supabase.from("stories").select("owner").eq("id", id).maybeSingle();
+  if (error) throw fromSupabase(error, "Story");
+  if (!data) throw notFound("Story");
+  return data.owner as string;
+}
+
+/** Make sure the story exists and the caller owns it; throws 404 or 403 otherwise. */
+export async function assertStoryOwner(supabase: SupabaseClient, id: string, userId: string) {
+  const owner = await assertStoryVisible(supabase, id);
+  if (owner !== userId) {
+    throw new ApiError(403, "forbidden", "Only the story's creator can change it.");
+  }
+}
+
+export { CHARACTER_SELECT };
+export type { CharacterRow, StoryRow };

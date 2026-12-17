@@ -13,58 +13,43 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PlusCircleIcon } from "@heroicons/react/24/outline";
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { apiFetch, jsonBody } from "@/lib/api/client";
+import type { GeneratedImage } from "@/interface";
 import { ButtonLoading } from "../ui/button-loading";
 import Image from "next/image";
 import { useToast } from "../ui/use-toast";
-import { ToastAction } from "../ui/toast";
 
 export function GenerateCharacter() {
   const [prompt, setPrompt] = useState<string>("");
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const [resultImageBase64, setResultImageBase64] = useState<string>("");
+  const [resultImageUrl, setResultImageUrl] = useState<string>("");
   const [copyPrompt, setCopyPrompt] = useState("");
   const { toast } = useToast();
 
-  const parseBase64ToImage = (base64: string): string => {
-    return base64 ? `data:image/png;base64,${base64}` : "";
-  };
-
-  const generateCharacter = async (e: Event) => {
-    e.preventDefault();
+  const generateCharacter = async () => {
     setIsLoading(true);
-    const url = process.env.NEXT_PUBLIC_WIZMODEL_TXT2IMG_API_ENDPOINT as string;
-    console.log("url", url);
-
-    const data = {
-      prompt: prompt,
-      steps: 100,
-    };
-
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${
-          process.env.NEXT_PUBLIC_WIZMODEL_TOKEN as string
-        }`,
-      },
-      body: JSON.stringify(data),
-    });
-
-    const result = await response.json();
-    console.log(result);
-    const image = result.images[0];
-    setResultImageBase64(image);
-    setIsLoading(false);
-    setCopyPrompt(prompt);
-    setPrompt("");
+    try {
+      const image = await apiFetch<GeneratedImage>("/characters/generate", {
+        method: "POST",
+        body: jsonBody({ prompt }),
+      });
+      setResultImageUrl(image.image_url);
+      setCopyPrompt(prompt);
+      setPrompt("");
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: "Couldn't generate the character",
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const handleGenerateCharacter = (e: any) => {
+  const handleGenerateCharacter = () => {
     if (!prompt) {
-      console.log("show toast");
-
       toast({
         variant: "destructive",
         title: "Prompt is required",
@@ -72,8 +57,7 @@ export function GenerateCharacter() {
       });
       return;
     }
-    setIsLoading(true);
-    generateCharacter(e);
+    generateCharacter();
   };
 
   return (
@@ -99,16 +83,16 @@ export function GenerateCharacter() {
                 <br />
                 Example prompt: &quot;A character who is a detective and has a
                 pet cat.&quot;
-                {resultImageBase64 && (
+                {resultImageUrl && (
                   <Image
-                    src={parseBase64ToImage(resultImageBase64)}
+                    src={resultImageUrl}
                     alt="Generated Character"
                     className="w-96"
                     width={200}
                     height={200}
                   />
                 )}
-                {resultImageBase64 && copyPrompt}
+                {resultImageUrl && copyPrompt}
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">

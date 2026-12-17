@@ -145,6 +145,27 @@ See the [open issues](https://github.com/siraom15/mycharacter.ai/issues) for a f
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
+<!-- API -->
+
+## API
+
+The web app is a client of a versioned JSON API under `/api/v1`, so other clients (a mobile app, scripts) can use the same endpoints. `GET /api/v1` lists them.
+
+- **Auth:** the Supabase session cookie, or `Authorization: Bearer <Supabase access token>`.
+- **Responses:** `{ "data": ..., "meta"?: { total, limit, offset } }` on success, `{ "error": { "code", "message", "details"? } }` on failure.
+- **Images:** returned as short-lived signed URLs (`cover_url`, `avatar_url`, `image_url`).
+
+### Database
+
+Schema, row-level security and storage policies live in `supabase/migrations`. Apply them to your project with the Supabase CLI:
+
+```sh
+supabase link --project-ref <your-project-ref>
+supabase db push
+```
+
+<p align="right">(<a href="#top">back to top</a>)</p>
+
 <!-- CONTRIBUTING -->
 
 ## Contributing

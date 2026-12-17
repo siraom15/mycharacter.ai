@@ -15,9 +15,8 @@ import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 import { ListBulletIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { PlusCircledIcon, PlusIcon } from "@radix-ui/react-icons";
-import { use, useEffect, useState } from "react";
+import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
-import { updateStory } from "@/app/app/my-story/action";
 import { useToast } from "../ui/use-toast";
 import { useRouter } from "next/navigation";
 import { Switch } from "../ui/switch";
@@ -47,16 +46,13 @@ export function StoryEditDialog({
   const edit = async () => {
     if (!storyName || !description) {
       toast({
-        title: "Fail to Create Story",
+        title: "Fill in every field",
         description: "Please fill all fields.",
         variant: "destructive",
       });
       return;
     }
     editCallback(storyName, description, publicMode);
-    setStoryName("");
-    setDescription("");
-    setPublicMode(false);
     setOpen(false);
   };
 

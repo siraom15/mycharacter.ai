@@ -17,11 +17,11 @@ import {
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { EyeIcon, ShareIcon } from "@heroicons/react/24/outline";
-import { Story, StoryWithProfile } from "@/interface";
-import { SupabaseImage } from "../ui/supabase-image";
+import { Story } from "@/interface";
+import { CoverImage } from "../ui/cover-image";
 
 interface StoryCardProps extends React.HTMLAttributes<HTMLDivElement> {
-  story: StoryWithProfile;
+  story: Story;
   aspectRatio?: "portrait" | "square";
   width: number;
   height: number;
@@ -39,8 +39,9 @@ export function StoryCard({
     <div className={cn("space-y-3", className)} {...props}>
       <ContextMenu>
         <ContextMenuTrigger>
-          <SupabaseImage
-            url={story.cover}
+          <CoverImage
+            src={story.cover_url}
+            alt={story.name}
             width={width}
             height={height}
             aspectRatio={aspectRatio}
@@ -73,7 +74,7 @@ export function StoryCard({
           <EyeIcon className="h-4 w-4" /> {story.views.toLocaleString()}
         </p>
         <p className="text-xs text-muted-foreground">
-          {story.profiles.username}
+          {story.owner.username ?? "Unknown author"}
         </p>
       </div>
     </div>

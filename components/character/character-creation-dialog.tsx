@@ -12,26 +12,25 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { base64ToImageFile, cn, parseBase64Image } from "@/lib/utils";
-import { ListBulletIcon } from "@heroicons/react/24/outline";
-import { PlusCircledIcon, PlusIcon } from "@radix-ui/react-icons";
+import { cn } from "@/lib/utils";
+import { PlusCircledIcon } from "@radix-ui/react-icons";
+import { apiFetch, jsonBody } from "@/lib/api/client";
+import type { Character, GeneratedImage } from "@/interface";
 import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
-import { createStory } from "@/app/app/my-story/action";
 import { useToast } from "../ui/use-toast";
-import { useRouter } from "next/navigation";
-import { createCharacterToStory } from "@/app/app/story/[id]/action";
 import Image from "next/image";
-import { Separator } from "../ui/separator";
-import { uploadImage } from "@/utils/supabase/image";
 
 interface CharacterCreationDialogProp
   extends React.HTMLAttributes<HTMLDivElement> {
   storyId: string;
+  /** Called with the new character after it is saved. */
+  onCreated?: (character: Character) => void;
 }
 
 export function CharacterCreationDialog({
   storyId,
+  onCreated,
   className,
   ...props
 }: CharacterCreationDialogProp) {
@@ -41,10 +40,9 @@ export function CharacterCreationDialog({
   const [open, setOpen] = useState<boolean>(false);
   const [disable, setDisable] = useState<boolean>(false);
   const [firstTime, setFirstTime] = useState<boolean>(true);
-  const [generatedImage, setGeneratedImage] = useState<string>("");
+  const [generated, setGenerated] = useState<GeneratedImage | null>(null);
 
   const { toast } = useToast();
-  const router = useRouter();
 
   const handleDialog = (state: boolean) => {
     resetState();
@@ -58,7 +56,7 @@ export function CharacterCreationDialog({
     setOpen(false);
     setDisable(false);
     setFirstTime(true);
-    setGeneratedImage("");
+    setGenerated(null);
   };
 
   const generateImage = async () => {
@@ -73,31 +71,16 @@ export function CharacterCreationDialog({
 
     setIsLoading(true);
     try {
-      const response = await fetch("/api/generate-character", {
+      const image = await apiFetch<GeneratedImage>("/characters/generate", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ prompt }),
+        body: jsonBody({ prompt }),
       });
-
-      if (!response.ok) {
-        throw new Error("Fail to generate character");
-      }
-
-      const { image } = await response.json();
-
-      toast({
-        title: "Generate Character Success",
-        description: "Character has been generated",
-        variant: "default",
-      });
-      setGeneratedImage(image);
+      setGenerated(image);
       setFirstTime(false);
     } catch (error) {
       toast({
-        title: "Fail to Generate Character",
-        description: "Please try again later.",
+        title: "Couldn't generate the character",
+        description: error instanceof Error ? error.message : "Please try again.",
         variant: "destructive",
       });
     } finally {
@@ -106,58 +89,23 @@ export function CharacterCreationDialog({
   };
 
   const create = async () => {
+    if (!generated) return;
+    setIsLoading(true);
     try {
-      // Upload image to supabae bucket
-      setIsLoading(true);
-      const fileName = name + new Date().getTime();
-      const fileExt = "png";
-      const filePath = `${fileName}.${fileExt}`;
-      const file = base64ToImageFile(generatedImage, fileName);
-      if (!file) {
-        toast({
-          title: "Fail to Create Character",
-          description: "Please try again later.",
-          variant: "destructive",
-        });
-      }
-
-      await uploadImage({
-        bucket_name: "images",
-        filePath,
-        file,
+      const character = await apiFetch<Character>(`/stories/${storyId}/characters`, {
+        method: "POST",
+        body: jsonBody({ name, prompt, image_path: generated.image_path }),
       });
-
-      const { error, errorMessage } = await createCharacterToStory({
-        name,
-        prompt,
-        storyId,
-        cover: filePath,
-      });
-      if (error) {
-        toast({
-          title: "Fail to Create Character",
-          description: "Please try again later." + errorMessage,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Create Character Success",
-          description: "Character has been created",
-          variant: "default",
-        });
-        setOpen(false);
-        // refresh
-        router.push(`/app/story/${storyId}`);
-      }
+      toast({ title: "Character added", description: `${character.name} is now part of this story.` });
+      onCreated?.(character);
+      resetState();
     } catch (error) {
-      console.log(error);
       toast({
-        title: "Fail to Create Character",
-        description: "Please try again later.",
+        title: "Couldn't save the character",
+        description: error instanceof Error ? error.message : "Please try again.",
         variant: "destructive",
       });
-    } finally {
-      resetState();
+      setIsLoading(false);
     }
   };
   return (
@@ -193,10 +141,10 @@ export function CharacterCreationDialog({
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                {generatedImage ? (
+                {generated ? (
                   <Image
                     className="rounded-lg mx-auto w-full"
-                    src={parseBase64Image(generatedImage)}
+                    src={generated.image_url}
                     alt="generated image"
                     width={300}
                     height={300}
@@ -251,7 +199,7 @@ export function CharacterCreationDialog({
                   className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
                   onClick={create}
                 >
-                  Select This Image
+                  Save character
                 </ButtonLoading>
               )}
             </DialogFooter>

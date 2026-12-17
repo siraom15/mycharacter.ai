@@ -1,6 +1,6 @@
 "use client";
 
-import { StoryWithProfile } from "@/interface";
+import { Story } from "@/interface";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { useState } from "react";
@@ -11,7 +11,7 @@ import { StoryCard } from "./story-card";
 import { EmptyPlaceholder } from "../ui/empty-placeholder";
 
 interface StoryListProps {
-  stories: StoryWithProfile[];
+  stories: Story[];
   isLoading: boolean;
   showCreateStory?: boolean;
 }
@@ -56,7 +56,7 @@ export const StoryList = ({
             <StoryCreationDialog className="w-full min-h[150px]" />
           )}
           {filteredStories.length > 0 ? (
-            filteredStories.map((story: StoryWithProfile) => (
+            filteredStories.map((story: Story) => (
               <Link href={`/app/story/${story.id}`} key={story.id}>
                 <StoryCard
                   key={story.id}
@@ -71,7 +71,7 @@ export const StoryList = ({
           ) : (
             <EmptyPlaceholder
               className="col-span-6"
-              title="No Story Founded"
+              title="No stories yet"
               description="Start by creating a new story."
             />
           )}
