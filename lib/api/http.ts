@@ -20,7 +20,7 @@ export class ApiError extends Error {
 export const notFound = (what = "Resource") =>
   new ApiError(404, "not_found", `${what} not found.`);
 
-export function ok<T>(data: T, init?: { status?: number; meta?: Record<string, unknown> }) {
+export function ok<T>(data: T, init?: { status?: number; meta?: object }) {
   const body = init?.meta ? { data, meta: init.meta } : { data };
   return NextResponse.json(body, { status: init?.status ?? 200 });
 }
@@ -61,6 +61,11 @@ export function route<P = Record<string, never>>(handler: Handler<P>): Handler<P
     try {
       return await handler(req, ctx);
     } catch (error) {
+      // Next.js signals dynamic rendering, redirects and notFound() by throwing; let those through.
+      const digest = (error as { digest?: unknown } | null)?.digest;
+      if (typeof digest === "string" && /^(DYNAMIC_SERVER_USAGE|NEXT_REDIRECT|NEXT_NOT_FOUND)/.test(digest)) {
+        throw error;
+      }
       if (error instanceof ApiError) {
         return errorResponse(error.status, error.code, error.message, error.details);
       }

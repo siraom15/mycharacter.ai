@@ -11,6 +11,9 @@ type CharacterRow = {
   name: string;
   prompt: string | null;
   cover: string | null;
+  style: string | null;
+  model: string | null;
+  seed: number | null;
   created_at: string;
 };
 type StoryRow = {
@@ -27,7 +30,7 @@ type StoryRow = {
 };
 
 export const STORY_SELECT = "id, owner, name, description, cover, is_public, likes, views, created_at, profiles(id, username)";
-const CHARACTER_SELECT = "id, story_id, name, prompt, cover, created_at";
+const CHARACTER_SELECT = "id, story_id, name, prompt, cover, style, model, seed, created_at";
 
 function toStory(row: StoryRow, urls: Map<string, string>): Story {
   return {
@@ -50,6 +53,9 @@ function toCharacter(row: CharacterRow, urls: Map<string, string>): Character {
     name: row.name,
     prompt: row.prompt ?? "",
     cover_url: row.cover ? urls.get(row.cover) ?? null : null,
+    style: row.style,
+    model: row.model,
+    seed: row.seed === null ? null : Number(row.seed),
     created_at: row.created_at,
   };
 }

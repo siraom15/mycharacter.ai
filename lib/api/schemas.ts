@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { STYLE_IDS } from "@/lib/image/styles";
 
 const trimmed = (max: number) => z.string().trim().max(max);
 
@@ -22,13 +23,18 @@ export const storyUpdate = storyCreate
 
 export const characterCreate = z.object({
   name: trimmed(120).min(1, "Give the character a name."),
-  prompt: trimmed(2000).min(1, "Describe the character."),
-  /** Storage path returned by POST /api/v1/characters/generate. */
-  image_path: z.string().min(1).max(500),
+  /** Defaults to the description used for the generation. */
+  prompt: trimmed(2000).min(1).optional(),
+  /** generation_id returned by POST /api/v1/characters/generate. */
+  generation_id: z.string().uuid("Generate the character image first, then save it."),
 });
 
 export const characterGenerate = z.object({
-  prompt: trimmed(2000).min(1, "Describe the character."),
+  /** The user's description of the character; the style template is added on the server. */
+  prompt: trimmed(1000).min(1, "Describe the character."),
+  style: z.enum(STYLE_IDS, { message: "Pick one of the listed styles." }).optional(),
+  /** Reuse a seed to get a similar image again. */
+  seed: z.number().int().min(0).max(2_147_483_647).optional(),
 });
 
 export const profileUpdate = z
