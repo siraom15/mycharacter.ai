@@ -51,6 +51,14 @@ export type Profile = {
   full_name: string | null;
   website: string | null;
   avatar_url: string | null;
+  /** False until the welcome flow is finished or skipped. */
+  onboarded: boolean;
+};
+
+/** A character in the public gallery, with the story it belongs to. */
+export type GalleryCharacter = Character & {
+  story: { id: string; name: string };
+  owner: { username: string | null };
 };
 
 export type GeneratedImage = {

@@ -8,10 +8,14 @@ import {
   BookOpenIcon,
   BookmarkIcon,
   ListBulletIcon,
+  QuestionMarkCircleIcon,
+  UserGroupIcon,
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLElement> {}
 
@@ -51,6 +55,9 @@ function NavContent({ idPrefix }: { idPrefix: string }) {
         <NavLink href="/app/all-story" icon={BookOpenIcon}>
           All Stories
         </NavLink>
+        <NavLink href="/app/characters" icon={UserGroupIcon}>
+          Characters
+        </NavLink>
       </NavGroup>
       <NavGroup id={`${idPrefix}-library`} title="Library">
         <NavLink href="/app/my-story" icon={ListBulletIcon}>
@@ -67,6 +74,9 @@ function NavContent({ idPrefix }: { idPrefix: string }) {
         <NavLink href="/app/profile" icon={UserCircleIcon}>
           Profile
         </NavLink>
+        <NavLink href="/app/guide" icon={QuestionMarkCircleIcon}>
+          How it works
+        </NavLink>
         <li>
           <form action="/auth/signout" method="post">
             <button type="submit" className="btn btn--quiet btn--sm w-full justify-start">
@@ -82,6 +92,13 @@ function NavContent({ idPrefix }: { idPrefix: string }) {
 
 /** The app's own shell: a paper side panel on wide screens, a menu under 60rem. */
 export function Sidebar({ className, ...props }: SidebarProps) {
+  const pathname = usePathname();
+  const menuRef = useRef<HTMLDetailsElement>(null);
+  // Close the phone menu once a link has taken you to a new page.
+  useEffect(() => {
+    if (menuRef.current) menuRef.current.open = false;
+  }, [pathname]);
+
   return (
     <>
       {/* Wide screens: the side panel */}
@@ -98,10 +115,14 @@ export function Sidebar({ className, ...props }: SidebarProps) {
         <nav aria-label="App">
           <NavContent idPrefix="side" />
         </nav>
+        <div className="mt-auto flex flex-col gap-2 px-3">
+          <p className="text-sm text-ink-soft">Theme</p>
+          <ThemeToggle />
+        </div>
       </aside>
 
       {/* Narrow screens: a top bar with the same links behind a menu */}
-      <details className="group paper-2 sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule lg:hidden">
+      <details ref={menuRef} className="group paper-2 sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule lg:hidden">
         <summary className="flex h-[var(--nav-height)] cursor-pointer list-none items-center justify-between px-[var(--gutter)] [&::-webkit-details-marker]:hidden">
           <span className="wordmark">MyCharacter.AI</span>
           <span className="btn btn--sm">
@@ -109,8 +130,12 @@ export function Sidebar({ className, ...props }: SidebarProps) {
             Menu
           </span>
         </summary>
-        <nav aria-label="App menu" className="px-[var(--gutter)] pb-6">
+        <nav aria-label="App menu" className="flex flex-col gap-6 px-[var(--gutter)] pb-6">
           <NavContent idPrefix="menu" />
+          <div className="flex flex-col gap-2 px-3">
+            <p className="text-sm text-ink-soft">Theme</p>
+            <ThemeToggle />
+          </div>
         </nav>
       </details>
     </>

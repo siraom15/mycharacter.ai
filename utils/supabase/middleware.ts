@@ -2,6 +2,9 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
+  // Let server layouts know the path (the app layout uses it for the welcome redirect).
+  request.headers.set('x-pathname', request.nextUrl.pathname + request.nextUrl.search)
+
   let response = NextResponse.next({
     request: {
       headers: request.headers,

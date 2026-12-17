@@ -9,11 +9,12 @@ export const GET = route(async (req) => {
   return ok(await getProfile(supabase, user));
 });
 
-/** PATCH /api/v1/me/profile — change username, full_name or website. */
+/** PATCH /api/v1/me/profile — change username, full_name or website; onboarded: true ends the welcome flow. */
 export const PATCH = route(async (req) => {
   const { supabase, user } = await requireUser(req);
   const input = await readJson(req, profileUpdate);
   if (input.website === "") input.website = null;
-  await saveProfile(supabase, user, input);
+  const { onboarded, ...fields } = input;
+  await saveProfile(supabase, user, { ...fields, ...(onboarded ? { onboarded_at: new Date().toISOString() } : {}) });
   return ok(await getProfile(supabase, user));
 });
