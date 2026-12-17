@@ -21,7 +21,6 @@ export const POST = route(async (req) => {
   const { supabase, user } = await requireUser(req);
   const input = await readJson(req, characterGenerate);
   const style = getStyle(input.style);
-  const seed = input.seed ?? randomSeed();
 
   let provider;
   try {
@@ -30,6 +29,8 @@ export const POST = route(async (req) => {
     console.error("[generate] provider misconfigured", error);
     throw new ApiError(503, "generator_unavailable", "Character generation isn't available right now. Please try again later.");
   }
+  // Only record a seed when the model uses it; otherwise it wouldn't reproduce the image.
+  const seed = provider.supportsSeed ? input.seed ?? randomSeed() : null;
 
   // Reserve a slot first so parallel requests can't go over the limit.
   const { data: slot, error: reserveError } = await supabase
@@ -57,7 +58,7 @@ export const POST = route(async (req) => {
   try {
     const image = await provider.generate({
       prompt: buildPrompt(input.prompt, style.id),
-      seed,
+      seed: seed ?? undefined,
       signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
     });
     const path = await uploadToUserFolder(
@@ -88,6 +89,13 @@ export const POST = route(async (req) => {
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     if (timedOut) {
       throw new ApiError(504, "generation_timeout", "Generating took too long. Please try again.");
+    }
+    if (error instanceof ProviderError && error.kind === "content_filtered") {
+      throw new ApiError(
+        422,
+        "content_filtered",
+        "The image service's safety filter blocked this picture. It sometimes flags harmless characters, especially young-looking ones. Try again, pick another style, or add details like age or clothing. This didn't use up a generation.",
+      );
     }
     if (error instanceof ProviderError && !error.retryable) {
       throw new ApiError(503, "generator_unavailable", "Character generation isn't available right now. Please try again later.");

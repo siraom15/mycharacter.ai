@@ -34,6 +34,7 @@ export function replicateProvider(): ImageProvider {
     id: "replicate",
     model,
     paid: true,
+    supportsSeed: true,
     async generate({ prompt, seed, signal }) {
       if (!token) throw new ProviderError("Replicate is not configured.", false);
 
@@ -67,6 +68,9 @@ export function replicateProvider(): ImageProvider {
       const output = Array.isArray(prediction.output) ? prediction.output[0] : prediction.output;
       if (prediction.status !== "succeeded" || typeof output !== "string") {
         console.error("[image:replicate] prediction failed", prediction.status, prediction.error);
+        if (/nsfw/i.test(String(prediction.error ?? ""))) {
+          throw new ProviderError("Replicate's safety filter blocked the image.", true, undefined, "content_filtered");
+        }
         throw new ProviderError("Replicate image generation failed.");
       }
 

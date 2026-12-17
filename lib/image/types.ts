@@ -1,7 +1,8 @@
 export interface GenerateRequest {
   /** The full prompt, already built from the user's description and style. */
   prompt: string;
-  seed: number;
+  /** Only sent to providers whose model accepts a seed. */
+  seed?: number;
   /** Abort when the route is about to time out. */
   signal?: AbortSignal;
 }
@@ -18,6 +19,8 @@ export interface ImageProvider {
   model: string;
   /** Whether the provider charges per image. */
   paid: boolean;
+  /** Whether the model accepts a seed, so an image can be reproduced. */
+  supportsSeed: boolean;
   generate(req: GenerateRequest): Promise<GenerateResult>;
 }
 
@@ -27,6 +30,8 @@ export class ProviderError extends Error {
     message: string,
     public retryable = true,
     public status?: number,
+    /** "content_filtered": the provider's safety filter blocked the prompt or image. */
+    public kind?: "content_filtered",
   ) {
     super(message);
   }
