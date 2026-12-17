@@ -6,7 +6,6 @@ import { Button } from "../ui/button";
 import { useState } from "react";
 import { Loading } from "../ui/loading";
 import { StoryCreationDialog } from "./story-creation-dialog";
-import Link from "next/link";
 import { StoryCard } from "./story-card";
 import { EmptyPlaceholder } from "../ui/empty-placeholder";
 
@@ -49,13 +48,7 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
           {!search && showCreateStory && <StoryCreationDialog className="w-full" />}
           {filteredStories.length > 0 ? (
             filteredStories.map((story: Story) => (
-              <Link
-                href={`/app/story/${story.id}`}
-                key={story.id}
-                className="rounded-card transition-[translate] duration-short ease-snap hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
-              >
-                <StoryCard story={story} className="w-full" aspectRatio="square" width={300} height={300} />
-              </Link>
+              <StoryCard key={story.id} story={story} className="w-full" aspectRatio="square" width={300} height={300} />
             ))
           ) : (
             <EmptyPlaceholder

@@ -1,26 +1,31 @@
 'use server'
 
-import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
+import { headers } from 'next/headers'
 import { createClient } from '@/utils/supabase/server'
 
-export async function signup(formData: FormData): Promise<{ errorMessage?: string }> {
-    const supabase = createClient()
+export type SignupResult =
+  | { status: 'signed_in' }
+  | { status: 'confirm_email' }
+  | { status: 'error'; errorMessage: string }
 
-    // type-casting here for convenience
-    // in practice, you should validate your inputs
+export async function signup(formData: FormData): Promise<SignupResult> {
+    const supabase = createClient()
+    const origin = headers().get('origin') ?? ''
+
     const data = {
-        email: formData.get('email') as string,
-        password: formData.get('password') as string,
+        email: String(formData.get('email') ?? '').trim(),
+        password: String(formData.get('password') ?? ''),
     }
 
-    const { error } = await supabase.auth.signUp(data)
+    const { data: result, error } = await supabase.auth.signUp({
+        ...data,
+        // The confirmation link (when email confirmation is on) comes back through /auth/callback.
+        options: origin ? { emailRedirectTo: `${origin}/auth/callback` } : undefined,
+    })
 
     if (error) {
-        console.log(error.message);
-        return { errorMessage: error.message };
+        return { status: 'error', errorMessage: error.message }
     }
-
-    revalidatePath('/', 'layout')
-    redirect('/auth/login')
+    // With email confirmation off, Supabase signs the new user in straight away.
+    return result.session ? { status: 'signed_in' } : { status: 'confirm_email' }
 }

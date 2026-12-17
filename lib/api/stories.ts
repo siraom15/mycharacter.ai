@@ -88,6 +88,7 @@ export async function listStories(
   { q, limit, offset }: ListOptions,
   filter: (query: any) => any,
   extraSelect = "",
+  userId: string | null = null,
 ): Promise<{ data: Story[]; meta: ListMeta }> {
   let query = supabase
     .from("stories")
@@ -98,8 +99,26 @@ export async function listStories(
     .order("created_at", { ascending: false })
     .range(offset, offset + limit - 1);
   if (error) throw fromSupabase(error, "Stories");
-  const stories = await toStories(supabase, (data ?? []) as unknown as StoryRow[]);
+  const rows = (data ?? []) as unknown as StoryRow[];
+  const stories = await toStories(supabase, rows);
+  if (userId && stories.length) await attachViewer(supabase, stories, userId);
   return { data: stories, meta: { total: count ?? stories.length, limit, offset } };
+}
+
+/** Add the caller's like/save/owner state to each story with two queries for the whole page. */
+async function attachViewer(supabase: SupabaseClient, stories: Story[], userId: string) {
+  const ids = stories.map((s) => s.id);
+  const [likes, saves] = await Promise.all([
+    supabase.from("story_likes").select("story_id").eq("user_id", userId).in("story_id", ids),
+    supabase.from("saved_stories").select("story_id").eq("user_id", userId).in("story_id", ids),
+  ]);
+  if (likes.error) throw fromSupabase(likes.error, "Stories");
+  if (saves.error) throw fromSupabase(saves.error, "Stories");
+  const liked = new Set((likes.data ?? []).map((r) => r.story_id as string));
+  const saved = new Set((saves.data ?? []).map((r) => r.story_id as string));
+  for (const s of stories) {
+    s.viewer = { is_owner: s.owner.id === userId, liked: liked.has(s.id), saved: saved.has(s.id) };
+  }
 }
 
 /** Fetch one visible story with its characters and the caller's like/save state. */

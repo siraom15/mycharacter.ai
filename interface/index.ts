@@ -29,6 +29,8 @@ export type Story = {
   views: number;
   created_at: string;
   owner: ProfileSummary;
+  /** The caller's relation to the story; present when the caller is signed in. */
+  viewer?: ViewerState;
 };
 
 export type ViewerState = {

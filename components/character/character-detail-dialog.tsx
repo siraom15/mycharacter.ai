@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+
+import { Button } from "@/components/ui/button";
+import { ButtonLoading } from "@/components/ui/button-loading";
+import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { useToast } from "@/components/ui/use-toast";
+import type { Character, StyleOption } from "@/interface";
+import { apiFetch, useApi } from "@/lib/api/client";
+import { CharacterCard } from "./character-card";
+
+interface CharacterDetailDialogProps {
+  character: Character;
+  /** The story's creator may remove characters. */
+  canEdit?: boolean;
+  onDeleted?: (id: string) => void;
+}
+
+/** A character card that opens to the full portrait, its description and how it was made. */
+export function CharacterDetailDialog({ character, canEdit, onDeleted }: CharacterDetailDialogProps) {
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const { data: stylesData } = useApi<StyleOption[]>(open ? "/characters/styles" : null, { revalidateIfStale: false });
+  const styleLabel = stylesData?.data.find((s) => s.id === character.style)?.label ?? character.style;
+
+  const remove = async () => {
+    setDeleting(true);
+    try {
+      await apiFetch(`/characters/${character.id}`, { method: "DELETE" });
+      setOpen(false);
+      onDeleted?.(character.id);
+      toast({ title: `${character.name} was removed from this story` });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: `Couldn't remove ${character.name}`,
+        description: error instanceof Error ? error.message : "Please try again.",
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setConfirming(false);
+      }}
+    >
+      <DialogTrigger asChild>
+        <button
+          type="button"
+          className="rounded-card text-left transition-[translate] duration-short ease-snap hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+          aria-label={`Open ${character.name}`}
+        >
+          <CharacterCard character={character} className="w-full" aspectRatio="square" width={300} height={300} />
+        </button>
+      </DialogTrigger>
+      <DialogContent className="max-w-2xl">
+        <DialogHeader>
+          <DialogTitle>{character.name}</DialogTitle>
+          <DialogDescription className="visually-hidden">The character&apos;s portrait and how it was made.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <div className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock">
+            {character.cover_url ? (
+              <Image src={character.cover_url} alt={character.name} fill sizes="(min-width: 40rem) 320px, 90vw" className="object-cover" />
+            ) : null}
+          </div>
+          <dl className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Description</dt>
+              <dd>{character.prompt || "No description"}</dd>
+            </div>
+            {styleLabel && (
+              <div className="flex flex-col gap-1">
+                <dt className="text-sm text-ink-soft">Style</dt>
+                <dd>
+                  <Badge variant="secondary">{styleLabel}</Badge>
+                </dd>
+              </div>
+            )}
+            {character.model && (
+              <div className="flex flex-col gap-1">
+                <dt className="text-sm text-ink-soft">Made with</dt>
+                <dd className="break-words text-sm">{character.model}</dd>
+              </div>
+            )}
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Added</dt>
+              <dd className="num">{new Date(character.created_at).toLocaleDateString()}</dd>
+            </div>
+          </dl>
+        </div>
+        {canEdit && (
+          <DialogFooter className="items-start sm:items-center sm:justify-between">
+            {confirming ? (
+              <>
+                <p className="text-ink-2" role="alert">
+                  Remove {character.name} from this story? This can&apos;t be undone.
+                </p>
+                <div className="flex gap-3">
+                  <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>
+                    Keep {character.name}
+                  </Button>
+                  <ButtonLoading variant="destructive" isLoading={deleting} onClick={remove}>
+                    Remove {character.name}
+                  </ButtonLoading>
+                </div>
+              </>
+            ) : (
+              <Button variant="outline" onClick={() => setConfirming(true)}>
+                Remove from story
+              </Button>
+            )}
+          </DialogFooter>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -28,6 +28,7 @@ export const GET = route(async () =>
       "POST   /api/v1/me/avatar",
       "GET    /api/v1/characters/styles",
       "POST   /api/v1/characters/generate",
+      "DELETE /api/v1/characters/:id",
     ],
   }),
 );
