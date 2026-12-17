@@ -55,7 +55,17 @@ export async function updateSession(request: NextRequest) {
   )
 
   // refreshing the auth token
-  await supabase.auth.getUser()
+  const { data: { user } } = await supabase.auth.getUser()
+
+  // Signed-out visitors to the app go to sign in, then come back to the page they asked for
+  // (a shared story link, for example).
+  const { pathname, search } = request.nextUrl
+  if (!user && pathname.startsWith('/app')) {
+    const login = request.nextUrl.clone()
+    login.pathname = '/auth/login'
+    login.search = `?next=${encodeURIComponent(pathname + search)}`
+    return NextResponse.redirect(login)
+  }
 
   return response
 }

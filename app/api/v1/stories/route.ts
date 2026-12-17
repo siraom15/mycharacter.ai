@@ -5,8 +5,14 @@ import { getStoryDetail, listStories } from "@/lib/api/stories";
 
 /** GET /api/v1/stories — public stories, newest first. Query: q, limit, offset. */
 export const GET = route(async (req) => {
-  const { supabase } = await getContext(req);
-  const { data, meta } = await listStories(supabase, readQuery(req, listQuery), (q) => q.eq("is_public", true));
+  const { supabase, user } = await getContext(req);
+  const { data, meta } = await listStories(
+    supabase,
+    readQuery(req, listQuery),
+    (q) => q.eq("is_public", true),
+    "",
+    user?.id ?? null,
+  );
   return ok(data, { meta });
 });
 

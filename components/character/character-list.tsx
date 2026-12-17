@@ -2,7 +2,7 @@
 
 import { Character } from "@/interface";
 import React, { useState } from "react";
-import { CharacterCard } from "./character-card";
+import { CharacterDetailDialog } from "./character-detail-dialog";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Loading } from "../ui/loading";
@@ -15,6 +15,7 @@ interface CharacterListProps extends React.HTMLAttributes<HTMLDivElement> {
   isLoading: boolean;
   showCreateCharacter?: boolean;
   onCharacterCreated?: (character: Character) => void;
+  onCharacterDeleted?: (id: string) => void;
 }
 
 export const CharacterList = ({
@@ -23,6 +24,7 @@ export const CharacterList = ({
   isLoading,
   showCreateCharacter,
   onCharacterCreated,
+  onCharacterDeleted,
 }: CharacterListProps) => {
   const [search, setSearch] = useState<string>("");
 
@@ -61,13 +63,11 @@ export const CharacterList = ({
           )}
           {filteredCharacters.length > 0 ? (
             filteredCharacters.map((character: Character) => (
-              <CharacterCard
+              <CharacterDetailDialog
                 key={character.id}
                 character={character}
-                className="w-full"
-                aspectRatio="square"
-                width={300}
-                height={300}
+                canEdit={showCreateCharacter}
+                onDeleted={onCharacterDeleted}
               />
             ))
           ) : (

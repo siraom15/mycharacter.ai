@@ -2,6 +2,7 @@
 
 import { CharacterList } from "@/components/character/character-list";
 import { StoryEditDialog } from "@/components/story/story-edit-dialog";
+import { StoryDeleteDialog } from "@/components/story/story-delete-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CoverImage } from "@/components/ui/cover-image";
@@ -109,6 +110,10 @@ export default function StoryPage({ params }: { params: { id: string } }) {
     if (story) update({ characters: [...story.characters, character] });
   };
 
+  const removeCharacter = (id: string) => {
+    if (story) update({ characters: story.characters.filter((c) => c.id !== id) });
+  };
+
   // No data and no error yet is still loading, never an error.
   if (isLoading || (!data && !error)) return <Loading />;
 
@@ -174,7 +179,10 @@ export default function StoryPage({ params }: { params: { id: string } }) {
           </dl>
           <div className="flex flex-wrap gap-3">
             {canEdit ? (
-              <StoryEditDialog story={story} editCallback={editStory} />
+              <>
+                <StoryEditDialog story={story} editCallback={editStory} />
+                <StoryDeleteDialog storyId={story.id} storyName={story.name} characterCount={story.characters.length} />
+              </>
             ) : (
               <>
                 <Button
@@ -216,6 +224,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
           isLoading={false}
           showCreateCharacter={canEdit}
           onCharacterCreated={addCharacter}
+          onCharacterDeleted={removeCharacter}
         />
       </section>
     </div>

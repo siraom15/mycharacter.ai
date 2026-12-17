@@ -11,6 +11,7 @@ export const GET = route(async (req) => {
     readQuery(req, listQuery),
     (q) => q.eq("saved_stories.user_id", user.id),
     "saved_stories!inner(user_id)",
+    user.id,
   );
   return ok(data, { meta });
 });
