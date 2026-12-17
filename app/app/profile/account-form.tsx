@@ -52,7 +52,8 @@ export default function AccountForm() {
     }
   };
 
-  if (isLoading) return <Loading />;
+  // No data and no error yet is still loading, never an error.
+  if (isLoading || (!data && !error)) return <Loading />;
   if (error || !profile) {
     return (
       <div className="paper-2 flex flex-col items-start gap-4 rounded-card p-10" role="alert">

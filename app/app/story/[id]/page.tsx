@@ -22,15 +22,19 @@ export default function StoryPage({ params }: { params: { id: string } }) {
   const story = data?.data;
   const [busy, setBusy] = useState<"like" | "save" | null>(null);
 
-  // Count one view per visit. The ref stops React's dev-mode double effect from counting twice.
+  // Count one view per visit, only once the story has loaded. Calling mutate() while the
+  // first fetch is still in flight makes SWR discard that fetch's result (it treats it as
+  // stale), which left the page with no data and no error on first load.
+  // The ref stops React's dev-mode double effect from counting twice.
   const counted = useRef(false);
+  const loaded = !!story;
   useEffect(() => {
-    if (counted.current) return;
+    if (!loaded || counted.current) return;
     counted.current = true;
     apiFetch<{ views: number }>(`/stories/${storyId}/view`, { method: "POST" })
       .then(({ views }) => mutate((cur) => (cur ? { ...cur, data: { ...cur.data, views } } : cur), false))
       .catch(() => {});
-  }, [storyId, mutate]);
+  }, [loaded, storyId, mutate]);
 
   const update = (patch: Partial<StoryDetail>) =>
     mutate((cur) => (cur ? { ...cur, data: { ...cur.data, ...patch } } : cur), false);
@@ -105,7 +109,8 @@ export default function StoryPage({ params }: { params: { id: string } }) {
     if (story) update({ characters: [...story.characters, character] });
   };
 
-  if (isLoading) return <Loading />;
+  // No data and no error yet is still loading, never an error.
+  if (isLoading || (!data && !error)) return <Loading />;
 
   if (error || !story) {
     return (
