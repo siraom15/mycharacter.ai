@@ -1,67 +1,86 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
-import { StoryWaveBottom } from "./story-wave-bottom";
+import { useState } from "react";
+import { BandWave } from "./band-wave";
 
+// Marry: a character made with MyCharacter.AI, shown two ways.
+const PORTRAITS = [
+  { id: "close-up", label: "Close-up", src: "/img/demo1.png" },
+  { id: "full-figure", label: "Full figure", src: "/img/demo2.png" },
+] as const;
+
+/** The hero: the head and its actions beside Marry's character card (the signature). */
 export function Band() {
-  return (
-    <>
-      <section className="mx-auto flex lg:flex-row flex-col items-center justify-center gap-10 align-middle w-2/3 mt-20">
-        <div className="flex flex-1 flex-col">
-          <p className="mt-6 lg:max-w-lg font-bold bg-gradient-to-r from-teal-800 to-yellow-800 text-transparent bg-clip-text">
-            MyCharacter.AI
-          </p>
-          <h2 className="font-palanquin capitalize text-6xl lg:max-w-lg font-bold text-teal-950">
-            Create your
-            <br />
-            <span className="relative text-5xl md:text-6xl md:leading-tight font-extrabold md:text-center leading-tight text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-yellow-200 mb-6">
-              Imagine Character
-            </span>
-            <br />
-            With AI Technology
-          </h2>
+  const [view, setView] = useState<(typeof PORTRAITS)[number]["id"]>("close-up");
+  const portrait = PORTRAITS.find((p) => p.id === view) ?? PORTRAITS[0];
 
-          <p className="mt-6 lg:max-w-lg text-teal-950">
-            You can create your own story and share it with other people. You
-            can
-            <span className="text-coral-red  bg-gradient-to-r from-cyan-300 to-violet-400 text-transparent bg-clip-text font-bold">
-              {" "}
-              explore{" "}
-            </span>{" "}
-            the character that has been created by other people.
+  return (
+    <section className="relative flex min-h-[calc(100dvh-var(--nav-height))] flex-col" aria-labelledby="hero-head">
+      <div className="container grid flex-1 items-center gap-y-10 gap-x-24 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
+        <div className="flex flex-col items-start gap-6">
+          <h1 id="hero-head" className="text-display">
+            Create your imagine character with AI technology
+          </h1>
+          <p className="text-lead max-w-[46ch] text-ink-2">
+            You can create your own story and share it with other people. You can explore the character that has been
+            created by other people.
           </p>
-          <div className="mt-11">
-            <div className="flex text-sm gap-2">
-              <Link href="/app/all-story">
-                <button className="flex justify-center items-center gap-2 px-7 py-4 text-lg leading-none text-teal-800 rounded-full bg-gradient-to-r from-teal-400 to-yellow-200 hover:bg-gradient-to-tr font-semibold">
-                  Explore Now
-                </button>
-              </Link>
-              <Link href="/app/all-story">
-                <button className="flex justify-center items-center gap-2 px-7 py-4 text-lg leading-none text-teal-800 rounded-full bg-gradient-to-r from-teal-400 to-yellow-200 hover:bg-gradient-to-tr font-semibold">
-                  Get Started
-                </button>
-              </Link>
+          <div className="mt-2 flex flex-wrap gap-3">
+            <Link href="/app/all-story" className="btn btn--primary btn--lg">
+              Get Started
+            </Link>
+            <Link href="/app/all-story" className="btn btn--lg">
+              Explore Now
+            </Link>
+          </div>
+        </div>
+
+        {/* Marry's card on a sugar-paper mat */}
+        <figure className="relative mx-auto w-full max-w-[440px] lg:mx-0">
+          <div aria-hidden="true" className="sheet absolute inset-0 translate-x-4 translate-y-4">
+            <div className="h-full w-full rounded-card bg-sugar [background-image:var(--grain),var(--fibre)]" />
+          </div>
+          <div className="sheet relative">
+            <div className="paper-stock flex flex-col gap-4 rounded-card p-5">
+              <div
+                data-slot="hero"
+                data-kind="product"
+                data-alt="A character portrait generated with MyCharacter.AI"
+                className="aspect-square w-full rounded-stock"
+              >
+                <Image
+                  key={portrait.src}
+                  src={portrait.src}
+                  alt={`Marry, ${portrait.label.toLowerCase()}`}
+                  fill
+                  priority
+                  sizes="(min-width: 64rem) 400px, 90vw"
+                />
+              </div>
+              <figcaption className="flex flex-col gap-2">
+                <span className="text-title font-semibold leading-tight">Marry</span>
+                <span className="text-ink-2">A little girl, red hood blonde hair innocent looking short girl</span>
+              </figcaption>
+              <div className="flex flex-wrap gap-2" role="group" aria-label="Show Marry as">
+                {PORTRAITS.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    className="pill min-h-[44px]"
+                    aria-pressed={view === p.id}
+                    onClick={() => setView(p.id)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-
-        <div className="relative flex-1 lg:flex justify-center items-center hidden">
-          <div className="overflow-hidden rounded-full border-2 border-teal-400 shadow-teal-400 shadow-2xl bg-gradient-to-r from-teal-400 to-yellow-200">
-            <Image
-              width={1000}
-              height={1000}
-              alt="man image"
-              src="/img/demo1.png"
-              className="transition-all hover:scale-105 object-contain"
-            />
-          </div>
-
-          <span className="absolute bg-white rounded-full p-5 text-teal-600 text-sm bottom-10">
-            <span className="text-base font-bold">Marry</span> <br />A little
-            girl, red hood blonde hair innocent looking short girl
-          </span>
-        </div>
-      </section>
-    </>
+        </figure>
+      </div>
+      <BandWave />
+    </section>
   );
 }

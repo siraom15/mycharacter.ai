@@ -55,8 +55,8 @@ export default function AccountForm() {
   if (isLoading) return <Loading />;
   if (error || !profile) {
     return (
-      <div className="space-y-3">
-        <p className="text-sm">{error?.message ?? "Couldn't load your profile."}</p>
+      <div className="paper-2 flex flex-col items-start gap-4 rounded-card p-10" role="alert">
+        <p>{error?.message ?? "Couldn't load your profile."}</p>
         <Button size="sm" variant="outline" onClick={() => mutate()}>
           Try again
         </Button>
@@ -67,21 +67,21 @@ export default function AccountForm() {
   return (
     <>
       <AvatarForm url={profile.avatar_url} size={150} onUploaded={(p) => mutate({ data: p }, false)} />
-      <Separator className="my-4" />
-      <div className="space-y-5">
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+      <Separator className="my-10" />
+      <div className="flex max-w-md flex-col gap-6">
+        <div className="grid w-full gap-2">
           <Label htmlFor="email">Email</Label>
           <Input type="email" id="email" value={profile.email ?? ""} disabled />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+        <div className="grid w-full gap-2">
           <Label htmlFor="fullname">Full Name</Label>
           <Input id="fullname" type="text" value={fullname} onChange={(e) => setFullname(e.target.value)} />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+        <div className="grid w-full gap-2">
           <Label htmlFor="username">Username</Label>
           <Input id="username" type="text" value={username} onChange={(e) => setUsername(e.target.value)} />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+        <div className="grid w-full gap-2">
           <Label htmlFor="website">Website</Label>
           <Input
             id="website"
@@ -91,7 +91,7 @@ export default function AccountForm() {
             onChange={(e) => setWebsite(e.target.value)}
           />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+        <div className="grid w-full gap-2">
           <ButtonLoading onClick={save} isLoading={saving}>
             Save profile
           </ButtonLoading>

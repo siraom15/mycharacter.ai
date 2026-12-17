@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { PlusCircleIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { apiFetch, jsonBody } from "@/lib/api/client";
 import type { GeneratedImage } from "@/interface";
@@ -65,66 +64,58 @@ export function GenerateCharacter() {
   };
 
   return (
-    <div className="flex h-[450px] shrink-0 items-center justify-center rounded-md border border-dashed">
-      <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
-        <PlusCircleIcon className="h-10 w-10 text-muted-foreground" />
-
-        <h3 className="mt-4 text-lg font-semibold">Generate Character</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          Start by Generate it into a story.
-        </p>
-        <Dialog>
-          <DialogTrigger asChild>
-            <Button size="sm" className="relative">
-              Generate Character
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Generate Character</DialogTitle>
-              <DialogDescription>
-                Write a prompt to generate a new character.
-                <br />
-                Example prompt: &quot;A character who is a detective and has a
-                pet cat.&quot;
-                {resultImageUrl && (
-                  <Image
-                    src={resultImageUrl}
-                    alt="Generated Character"
-                    className="w-96"
-                    width={200}
-                    height={200}
-                  />
-                )}
-                {resultImageUrl && copyPrompt}
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="character-description">Description</Label>
-                <Input
-                  id="character-description"
-                  placeholder="Eg. A detective with a pet cat"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-              <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
-              <UsageNote usage={usageData?.data} />
+    <div className="paper-2 flex min-h-[320px] flex-col items-start justify-end gap-3 rounded-card p-10">
+      <h3 className="text-2xl">Generate Character</h3>
+      <p className="text-ink-2">Start by Generate it into a story.</p>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button>Generate Character</Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Generate Character</DialogTitle>
+            <DialogDescription>
+              Write a prompt to generate a new character. Example prompt: &quot;A character who is a detective and has a
+              pet cat.&quot;
+            </DialogDescription>
+          </DialogHeader>
+          {resultImageUrl && (
+            <figure className="flex flex-col gap-3">
+              <Image
+                src={resultImageUrl}
+                alt="Generated Character"
+                className="aspect-square w-full rounded-stock object-cover"
+                width={512}
+                height={512}
+              />
+              <figcaption className="text-sm text-ink-soft">{copyPrompt}</figcaption>
+            </figure>
+          )}
+          <div className="grid gap-5">
+            <div className="grid gap-2">
+              <Label htmlFor="character-description">Description</Label>
+              <Input
+                id="character-description"
+                placeholder="Eg. A detective with a pet cat"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                disabled={isLoading}
+              />
             </div>
-            <DialogFooter>
-              <ButtonLoading
-                onClick={handleGenerateCharacter}
-                isLoading={isLoading}
-                disabled={isLoading || usageData?.data.remaining === 0}
-              >
-                Generate Character
-              </ButtonLoading>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+            <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
+            <UsageNote usage={usageData?.data} />
+          </div>
+          <DialogFooter>
+            <ButtonLoading
+              onClick={handleGenerateCharacter}
+              isLoading={isLoading}
+              disabled={isLoading || usageData?.data.remaining === 0}
+            >
+              Generate Character
+            </ButtonLoading>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

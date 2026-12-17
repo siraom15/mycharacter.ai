@@ -13,8 +13,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { ListBulletIcon } from "@heroicons/react/24/outline";
-import { PlusCircledIcon, PlusIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
 import { apiFetch, jsonBody } from "@/lib/api/client";
@@ -73,75 +71,53 @@ export function StoryCreationDialog({
   return (
     <div
       {...props}
-      className={cn(
-        className,
-        "flex shrink-0 items-center justify-center rounded-md border border-dashed p-2",
-      )}
+      className={cn("paper-2 flex min-h-[240px] flex-col items-start justify-end gap-3 rounded-card p-6", className)}
     >
-      <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
-        <PlusCircledIcon className="w-12 h-12 text-gray-400" />
-
-        <h3 className="mt-4 text-lg font-semibold">Add More Story</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          Create a story in this website.
-        </p>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button
-              size="sm"
-              className="relative bg-gradient-to-r from-teal-400 to-yellow-400 hover:bg-gradient-to-tr"
-            >
-              Create Story
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Story</DialogTitle>
-              <DialogDescription>
-                Start creating your story by adding a story name.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                <Label htmlFor="story">Story Name</Label>
-                <Input
-                  id="story"
-                  name="name"
-                  value={storyName}
-                  onChange={(e) => setStoryName(e.target.value)}
-                  placeholder="Eg. Harry Potter, Lord of the rings, ..."
-                />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="story">Description</Label>
-                <Input
-                  id="description"
-                  name="description"
-                  value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  placeholder="Eg. A story about wizard written by J.K. Rowling."
-                />
-              </div>
-              <div className="flex gap-2 items-center">
-                <Switch
-                  id="public"
-                  checked={publicMode}
-                  onCheckedChange={setPublicMode}
-                />
-                <Label htmlFor="public">Public Mode</Label>
-              </div>
-              <p className="text-sm text-gray-500">
-                * If Public Mode is on, Everyone can see your story.{" "}
-              </p>
+      <h3 className="text-xl">Add More Story</h3>
+      <p className="text-ink-2">Create a story in this website.</p>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button size="sm">Create Story</Button>
+        </DialogTrigger>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Add Story</DialogTitle>
+            <DialogDescription>Start creating your story by adding a story name.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-5">
+            <div className="grid gap-2">
+              <Label htmlFor="story">Story Name</Label>
+              <Input
+                id="story"
+                name="name"
+                value={storyName}
+                onChange={(e) => setStoryName(e.target.value)}
+                placeholder="Eg. Harry Potter, Lord of the rings, ..."
+              />
             </div>
-            <DialogFooter>
-              <ButtonLoading isLoading={isLoading} onClick={create}>
-                Create Story
-              </ButtonLoading>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+            <div className="grid gap-2">
+              <Label htmlFor="description">Description</Label>
+              <Input
+                id="description"
+                name="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Eg. A story about wizard written by J.K. Rowling."
+              />
+            </div>
+            <div className="flex items-center gap-3">
+              <Switch id="public" checked={publicMode} onCheckedChange={setPublicMode} />
+              <Label htmlFor="public">Public Mode</Label>
+            </div>
+            <p className="text-sm text-ink-soft">* If Public Mode is on, Everyone can see your story.</p>
+          </div>
+          <DialogFooter>
+            <ButtonLoading isLoading={isLoading} onClick={create}>
+              Create Story
+            </ButtonLoading>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

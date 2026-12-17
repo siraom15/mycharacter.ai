@@ -13,8 +13,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { ListBulletIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
-import { PlusCircledIcon, PlusIcon } from "@radix-ui/react-icons";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
 import { useToast } from "../ui/use-toast";
@@ -59,8 +58,8 @@ export function StoryEditDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen} {...props}>
       <DialogTrigger asChild>
-        <Button className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400">
-          <PencilSquareIcon className="h-5 w-5" />
+        <Button variant="outline">
+          <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
           Update
         </Button>
       </DialogTrigger>
@@ -69,7 +68,7 @@ export function StoryEditDialog({
           <DialogTitle>Edit Story</DialogTitle>
           <DialogDescription>Update your story information.</DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 py-4">
+        <div className="grid gap-5">
           <div className="grid gap-2">
             <Label htmlFor="story">Story Name</Label>
             <Input
@@ -81,7 +80,7 @@ export function StoryEditDialog({
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="story">Description</Label>
+            <Label htmlFor="description">Description</Label>
             <Input
               id="description"
               name="description"
@@ -90,26 +89,14 @@ export function StoryEditDialog({
               placeholder="Eg. A story about wizard written by J.K. Rowling."
             />
           </div>
-          <div className="flex gap-2 items-center">
-            <Switch
-              id="public"
-              className="data-[state=checked]:bg-teal-400"
-              checked={publicMode}
-              onCheckedChange={setPublicMode}
-            />
+          <div className="flex items-center gap-3">
+            <Switch id="public" checked={publicMode} onCheckedChange={setPublicMode} />
             <Label htmlFor="public">Public Mode</Label>
           </div>
-          <p className="text-sm text-gray-500">
-            * If Public Mode is on, Everyone can see your story.{" "}
-          </p>
+          <p className="text-sm text-ink-soft">* If Public Mode is on, Everyone can see your story.</p>
         </div>
         <DialogFooter>
-          <ButtonLoading
-            onClick={edit}
-            className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
-          >
-            Update Story
-          </ButtonLoading>
+          <ButtonLoading onClick={edit}>Update Story</ButtonLoading>
         </DialogFooter>
       </DialogContent>
     </Dialog>

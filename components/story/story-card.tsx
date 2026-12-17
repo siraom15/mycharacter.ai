@@ -1,9 +1,4 @@
-import Image from "next/image";
-import {
-  ArrowUpIcon,
-  BookmarkIcon,
-  PlusCircledIcon,
-} from "@radix-ui/react-icons";
+import { ArrowUpIcon, BookmarkIcon } from "@radix-ui/react-icons";
 
 import { cn } from "@/lib/utils";
 import {
@@ -11,9 +6,6 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
 import { EyeIcon, ShareIcon } from "@heroicons/react/24/outline";
@@ -27,54 +19,43 @@ interface StoryCardProps extends React.HTMLAttributes<HTMLDivElement> {
   height: number;
 }
 
-export function StoryCard({
-  story,
-  aspectRatio = "portrait",
-  width,
-  height,
-  className,
-  ...props
-}: StoryCardProps) {
+/** A story as a cover with its title, views and author. */
+export function StoryCard({ story, aspectRatio = "portrait", width, height, className, ...props }: StoryCardProps) {
   return (
-    <div className={cn("space-y-3", className)} {...props}>
+    <div className={cn("flex flex-col gap-3", className)} {...props}>
       <ContextMenu>
         <ContextMenuTrigger>
-          <CoverImage
-            src={story.cover_url}
-            alt={story.name}
-            width={width}
-            height={height}
-            aspectRatio={aspectRatio}
-          />
+          <CoverImage src={story.cover_url} alt={story.name} width={width} height={height} aspectRatio={aspectRatio} />
         </ContextMenuTrigger>
-        <ContextMenuContent className="w-40">
+        <ContextMenuContent className="w-44">
           <ContextMenuItem>
-            <EyeIcon className="mr-2 h-4 w-4" />
+            <EyeIcon className="mr-2 h-4 w-4" aria-hidden="true" />
             View
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem>
-            <BookmarkIcon className="mr-2 h-4 w-4" />
+            <BookmarkIcon className="mr-2 h-4 w-4" aria-hidden="true" />
             Save
           </ContextMenuItem>
           <ContextMenuSeparator />
           <ContextMenuItem>
-            <ArrowUpIcon className="mr-2 h-4 w-4" />
+            <ArrowUpIcon className="mr-2 h-4 w-4" aria-hidden="true" />
             Upvote
           </ContextMenuItem>
           <ContextMenuItem>
-            <ShareIcon className="mr-2 h-4 w-4" />
+            <ShareIcon className="mr-2 h-4 w-4" aria-hidden="true" />
             Share
           </ContextMenuItem>
         </ContextMenuContent>
       </ContextMenu>
-      <div className="space-y-1 text-sm">
-        <h3 className="font-medium leading-none">{story.name}</h3>
-        <p className="flex gap-2 items-center text-xs text-muted-foreground">
-          <EyeIcon className="h-4 w-4" /> {story.views.toLocaleString()}
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {story.owner.username ?? "Unknown author"}
+      <div className="flex flex-col gap-1 px-1">
+        <h3 className="text-lg leading-tight">{story.name}</h3>
+        <p className="flex items-center gap-2 text-sm text-ink-soft">
+          <span>{story.owner.username ?? "Unknown author"}</span>
+          <span className="flex items-center gap-1 num">
+            <EyeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {story.views.toLocaleString()}
+          </span>
         </p>
       </div>
     </div>

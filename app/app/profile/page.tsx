@@ -1,14 +1,12 @@
-import { Separator } from "@/components/ui/separator";
 import AccountForm from "./account-form";
 
 export default function Account() {
   return (
-    <div className="p-4">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Profile</h2>
-        <p className="text-sm text-muted-foreground">This is how others will see you on the site.</p>
-      </div>
-      <Separator className="my-4" />
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-[var(--gutter)] py-10">
+      <header className="flex flex-col gap-2">
+        <h1 className="text-3xl">Profile</h1>
+        <p className="text-ink-2">This is how others will see you on the site.</p>
+      </header>
       <AccountForm />
     </div>
   );

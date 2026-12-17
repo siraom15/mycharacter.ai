@@ -44,52 +44,49 @@ export function UserAuthForm({ className, ...props }: UserAuthFormProps) {
   };
   return (
     <div className={cn("grid gap-6", className)} {...props}>
-      <form className="space-y-4" onSubmit={formLogin}>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+      <form className="flex flex-col gap-5" onSubmit={formLogin}>
+        <div className="grid w-full gap-2">
           <Label htmlFor="email">Email</Label>
           <Input
+            className="min-h-[52px]"
             type="email"
             name="email"
             id="email"
-            placeholder="Email"
+            autoComplete="email"
             required
           />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
+        <div className="grid w-full gap-2">
           <Label htmlFor="password">Password</Label>
           <Input
+            className="min-h-[52px]"
             type="password"
             id="password"
             name="password"
-            placeholder="Password"
+            autoComplete="current-password"
             required
           />
         </div>
-        <div className="grid w-full max-w-sm items-center gap-1.5">
-          <ButtonLoading
-            isLoading={isLoading}
-            className="border-coral-red rounded-full bg-gradient-to-r from-teal-400 to-yellow-200 hover:bg-gradient-to-l "
-          >
+        <div className="grid w-full gap-2">
+          <ButtonLoading type="submit" isLoading={isLoading} size="lg" className="w-full">
             Sign in
           </ButtonLoading>
         </div>
 
-        <div className="flex gap-2">
-          <p>Don&apos;t have an account?</p>
-          <Link href="/auth/signup">
-            <p className="underline underline-offset-4 bg-gradient-to-r from-cyan-400 to-violet-400 text-transparent bg-clip-text">
-              Sign up
-            </p>
+        <p className="text-ink-2">
+          Don&apos;t have an account?{" "}
+          <Link href="/auth/signup" className="link">
+            Sign up
           </Link>
-        </div>
+        </p>
       </form>
-      <Separator className="text-muted-foreground" />
-      <Button type="button" disabled={isLoadingGoogle}>
+      <Separator />
+      <Button type="button" variant="outline" size="lg" className="w-full" disabled={isLoadingGoogle}>
         {isLoadingGoogle ? (
-          <Icons.spinner className="mr-2 h-4 w-4 animate-spin" />
+          <Icons.spinner className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />
         ) : (
-          <Icons.google className="mr-2 h-4 w-4" />
-        )}{" "}
+          <Icons.google className="h-5 w-5" aria-hidden="true" />
+        )}
         Continue with Google
       </Button>
     </div>

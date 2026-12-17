@@ -6,12 +6,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CoverImage } from "@/components/ui/cover-image";
 import { Loading } from "@/components/ui/loading";
-import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, StoryDetail } from "@/interface";
 import { apiFetch, jsonBody, useApi } from "@/lib/api/client";
-import { cn } from "@/lib/utils";
-import { ChevronDoubleDownIcon, ChevronDoubleUpIcon, EyeIcon } from "@heroicons/react/24/outline";
+import { ChevronDoubleUpIcon } from "@heroicons/react/24/outline";
 import { BookmarkFilledIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -111,22 +109,20 @@ export default function StoryPage({ params }: { params: { id: string } }) {
 
   if (error || !story) {
     return (
-      <div className="p-6 space-y-3">
-        <h2 className="text-xl font-semibold">
+      <div className="mx-auto flex max-w-[1280px] flex-col items-start gap-4 px-[var(--gutter)] py-10" role="alert">
+        <h1 className="text-3xl">
           {error?.status === 404 ? "This story isn't available" : "Couldn't load this story"}
-        </h2>
-        <p className="text-sm text-muted-foreground">
-          {error?.status === 404
-            ? "It may have been deleted or made private."
-            : error?.message ?? "Please try again."}
+        </h1>
+        <p className="text-ink-2">
+          {error?.status === 404 ? "It may have been deleted or made private." : error?.message ?? "Please try again."}
         </p>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-3">
           {error?.status !== 404 && (
-            <Button size="sm" variant="outline" onClick={() => mutate()}>
+            <Button variant="outline" onClick={() => mutate()}>
               Try again
             </Button>
           )}
-          <Button size="sm" asChild>
+          <Button asChild>
             <Link href="/app/all-story">Browse stories</Link>
           </Button>
         </div>
@@ -137,80 +133,78 @@ export default function StoryPage({ params }: { params: { id: string } }) {
   const canEdit = story.viewer.is_owner;
 
   return (
-    <div>
-      <div className="flex gap-3 justify-between p-5 items-center">
-        <div className="space-y-1">
-          <h2 className="text-6xl font-bold tracking-tight bg-gradient-to-r from-emerald-400 to-cyan-400 text-transparent bg-clip-text">
-            {story.name}
-          </h2>
-          <p className="text-sm">{story.description}</p>
-          <div>
-            Story Creator: <span>{story.owner.username ?? "Unknown author"}</span>
-            {canEdit && <Badge className="bg-gradient-to-r from-emerald-400 to-cyan-400 ml-2">You</Badge>}
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-[var(--gutter)] py-10">
+      <header className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+        <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-3">
+            <h1 className="text-display-s">{story.name}</h1>
+            {story.description && <p className="text-lead max-w-[56ch] text-ink-2">{story.description}</p>}
           </div>
-          <div>
-            Status:{" "}
-            <Badge className="bg-gradient-to-r from-emerald-400 to-cyan-400">
-              {story.is_public ? "Public" : "Private"}
-            </Badge>
-          </div>
-          <p className="flex gap-2 items-center">
-            <ChevronDoubleUpIcon className="h-5 w-5 text-emerald-400" />
-            Upvotes: <CountUp end={story.likes} preserveValue />
-          </p>
-          <p className="flex gap-2 items-center">
-            <EyeIcon className="h-5 w-5 text-emerald-400" />
-            Views: <CountUp end={story.views} preserveValue />
-          </p>
-          <div className="flex gap-2">
+          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-t border-rule pt-6 sm:grid-cols-4">
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Story Creator</dt>
+              <dd className="flex items-center gap-2 font-semibold">
+                {story.owner.username ?? "Unknown author"}
+                {canEdit && <Badge>You</Badge>}
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Status</dt>
+              <dd>
+                <Badge variant={story.is_public ? "mint" : "secondary"}>{story.is_public ? "Public" : "Private"}</Badge>
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Upvotes</dt>
+              <dd className="text-2xl font-semibold num">
+                <CountUp end={story.likes} preserveValue />
+              </dd>
+            </div>
+            <div className="flex flex-col gap-1">
+              <dt className="text-sm text-ink-soft">Views</dt>
+              <dd className="text-2xl font-semibold num">
+                <CountUp end={story.views} preserveValue />
+              </dd>
+            </div>
+          </dl>
+          <div className="flex flex-wrap gap-3">
             {canEdit ? (
               <StoryEditDialog story={story} editCallback={editStory} />
             ) : (
               <>
                 <Button
-                  className={cn(
-                    "bg-gradient-to-r hover:bg-gradient-to-tr",
-                    story.viewer.liked ? "from-emerald-400 to-cyan-400" : "from-slate-300 to-slate-500",
-                  )}
+                  variant={story.viewer.liked ? "ink" : "outline"}
                   onClick={toggleLike}
                   disabled={busy === "like"}
                   aria-pressed={story.viewer.liked}
                 >
-                  <ChevronDoubleUpIcon className="h-5 w-5" />
+                  <ChevronDoubleUpIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   {story.viewer.liked ? "Upvoted" : "Upvote"}
                 </Button>
                 <Button
-                  className={cn(
-                    "bg-gradient-to-r hover:bg-gradient-to-tr",
-                    story.viewer.saved ? "from-emerald-400 to-cyan-400" : "from-slate-300 to-slate-500",
-                  )}
+                  variant={story.viewer.saved ? "ink" : "outline"}
                   onClick={toggleSave}
                   disabled={busy === "save"}
                   aria-pressed={story.viewer.saved}
                 >
-                  <BookmarkFilledIcon className="h-5 w-5" />
+                  <BookmarkFilledIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
                   {story.viewer.saved ? "Saved" : "Save"}
                 </Button>
               </>
             )}
           </div>
         </div>
-        <div className="w-1/3">
-          <CoverImage
-            src={story.cover_url}
-            alt={story.name}
-            width={150}
-            height={150}
-            aspectRatio="square"
-            onUpload={canEdit ? uploadCover : undefined}
-          />
-        </div>
-      </div>
-      <div className="w-full">
-        <ChevronDoubleDownIcon className="h-5 w-5 mx-auto text-gray-500 animate-bounce" />
-      </div>
-      <Separator className="my-4" />
-      <div className="p-5">
+        <CoverImage
+          src={story.cover_url}
+          alt={story.name}
+          width={480}
+          height={480}
+          aspectRatio="square"
+          onUpload={canEdit ? uploadCover : undefined}
+          className="w-full max-w-[420px] lg:justify-self-end"
+        />
+      </header>
+      <section aria-label="Characters">
         <CharacterList
           storyId={storyId}
           characters={story.characters}
@@ -218,7 +212,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
           showCreateCharacter={canEdit}
           onCharacterCreated={addCharacter}
         />
-      </div>
+      </section>
     </div>
   );
 }

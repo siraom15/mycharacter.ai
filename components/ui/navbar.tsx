@@ -8,39 +8,38 @@ interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
+/** The slab: a torn paper bar with the wordmark and the page's one or two actions. */
 export function Navbar({ isLoggedIn, className, ...props }: NavbarProps) {
   return (
-    <div className={cn(className, "mx-auto flex justify-between p-2")}>
-      <a
-        href="/"
-        className="text-xl font-bold items-center flex align-center bg-gradient-to-br from-teal-600 to-yellow-700 text-transparent bg-clip-text"
-      >
-        MyCharacter.AI
-      </a>
-      <div className="flex gap-4 items-center">
-        <Link
-          href="https://github.com/siraom15/mycharacter.ai/"
-          target="_blank"
-        >
-          <Icons.gitHub className="h-8 w-8 text-teal-950 " />
-        </Link>
-        {isLoggedIn ? (
-          <form action="/auth/signout" method="post">
-            <Button
-              type="submit"
-              className="bg-gradient-to-r from-teal-400 to-yellow-400 hover:bg-gradient-to-tr"
+    <header className={cn("sheet relative z-[var(--z-sticky-nav)]", className)} {...props}>
+      <div className="paper-2 torn-bottom pb-2">
+        <nav className="container flex h-[var(--nav-height)] items-center justify-between gap-6" aria-label="Main">
+          <a href="/" className="wordmark" aria-label="MyCharacter.AI home">
+            MyCharacter.AI
+          </a>
+          <div className="flex items-center gap-3">
+            <Link
+              href="https://github.com/siraom15/mycharacter.ai/"
+              target="_blank"
+              className="btn btn--quiet btn--icon"
+              aria-label="MyCharacter.AI on GitHub"
             >
-              Sign out
-            </Button>
-          </form>
-        ) : (
-          <Link href="/app/all-story">
-            <Button className="border-coral-red rounded-full hover:bg-coral-red-light hover:border-coral-red-light bg-gradient-to-r from-emerald-400 to-cyan-400 hover:bg-gradient-to-l font-bold">
-              App
-            </Button>
-          </Link>
-        )}
+              <Icons.gitHub className="h-6 w-6" aria-hidden="true" />
+            </Link>
+            {isLoggedIn ? (
+              <form action="/auth/signout" method="post">
+                <Button type="submit" variant="outline" size="sm">
+                  Sign out
+                </Button>
+              </form>
+            ) : (
+              <Link href="/app/all-story" className="btn btn--ink btn--sm">
+                App
+              </Link>
+            )}
+          </div>
+        </nav>
       </div>
-    </div>
+    </header>
   );
 }

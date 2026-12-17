@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import type { Profile } from "@/interface";
 import { apiFetch } from "@/lib/api/client";
-import { cn } from "@/lib/utils";
 
 export default function AvatarForm({
   url,
@@ -43,28 +42,28 @@ export default function AvatarForm({
   };
 
   return (
-    <div className="flex items-center gap-4">
+    <div className="flex flex-wrap items-center gap-6">
       {url ? (
         <Image
           width={size}
           height={size}
           src={url}
           alt="Your avatar"
-          className="rounded-full object-cover"
+          className="rounded-pill object-cover"
           style={{ height: size, width: size }}
         />
       ) : (
-        <div className="rounded-full bg-muted" style={{ height: size, width: size }} />
+        <div className="paper-2 rounded-pill" style={{ height: size, width: size }} aria-hidden="true" />
       )}
       <div>
-        <Label htmlFor={inputId} className={cn("cursor-pointer underline", uploading && "text-gray-500 animate-pulse")}>
+        <Label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>
           {uploading ? "Uploading…" : "Upload avatar"}
         </Label>
         <input
           id={inputId}
           type="file"
           accept="image/png,image/jpeg,image/webp,image/gif"
-          className="sr-only"
+          className="visually-hidden"
           onChange={uploadAvatar}
           disabled={uploading}
         />

@@ -1,80 +1,94 @@
-import type { Config } from "tailwindcss"
+import type { Config } from "tailwindcss";
+
+// Every colour, face, size and radius points at a Hum token in app/tokens.css.
+// shadcn's own names (background, primary, muted, accent…) are mapped onto
+// those tokens in app/globals.css, so the components keep their class names.
+const token = (name: string) => `var(--${name})`;
 
 const config = {
   darkMode: ["class"],
-  content: [
-    './pages/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}',
-    './app/**/*.{ts,tsx}',
-    './src/**/*.{ts,tsx}',
-  ],
+  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
   prefix: "",
+  // Hallmark's .container (globals.css) replaces Tailwind's breakpoint container.
+  corePlugins: { container: false },
   theme: {
-    container: {
-      center: true,
-      padding: "2rem",
-      screens: {
-        "2xl": "1400px",
-      },
-    },
     extend: {
       colors: {
-        'coral-red': '#FF6452',
-        'coral-red-light': '#ff988c',
-        'coral-red-hover': '#FF5452',
-        'slate-gray': '#6D6D6D',
-        'pale-blue': '#F5F6FF',
-        'white-400': 'rgba(255, 255, 255, 0.80)',
-        'custom-black': '#0d0d0d',
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
+        // Hum roles
+        paper: { DEFAULT: token("color-paper"), 2: token("color-paper-2"), 3: token("color-paper-3") },
+        ink: { DEFAULT: token("color-ink"), 2: token("color-ink-2"), soft: token("color-muted") },
+        rule: token("color-rule"),
+        brand: { DEFAULT: token("color-accent"), deep: token("color-accent-deep"), ink: token("color-accent-ink") },
+        link: token("color-accent-2"),
+        coral: token("color-accent-3"),
+        mint: { DEFAULT: token("color-mint"), deep: token("color-mint-deep") },
+        stock: token("color-card"),
+        edge: token("color-edge"),
+        kraft: token("color-kraft"),
+        sugar: token("color-sugar"),
+        sun: { DEFAULT: token("color-sun"), deep: token("color-sun-deep"), ink: token("color-sun-ink") },
+        // shadcn names, mapped in globals.css
+        border: token("border"),
+        input: token("input"),
+        ring: token("ring"),
+        background: token("background"),
+        foreground: token("foreground"),
+        primary: { DEFAULT: token("primary"), foreground: token("primary-foreground") },
+        secondary: { DEFAULT: token("secondary"), foreground: token("secondary-foreground") },
+        destructive: { DEFAULT: token("destructive"), foreground: token("destructive-foreground") },
+        muted: { DEFAULT: token("muted"), foreground: token("muted-foreground") },
+        accent: { DEFAULT: token("accent"), foreground: token("accent-foreground") },
+        popover: { DEFAULT: token("popover"), foreground: token("popover-foreground") },
+        card: { DEFAULT: token("card"), foreground: token("card-foreground") },
+      },
+      fontFamily: {
+        sans: [token("font-body")],
+        display: [token("font-display")],
+        mono: [token("font-outlier")],
+      },
+      fontSize: {
+        xs: token("text-xs"),
+        sm: token("text-sm"),
+        md: token("text-md"),
+        base: token("text-md"),
+        lg: token("text-lg"),
+        xl: token("text-xl"),
+        "2xl": token("text-2xl"),
+        "3xl": token("text-3xl"),
+        lead: token("text-lead"),
+        title: token("text-title"),
+        section: token("text-section"),
+        "display-s": token("text-display-s"),
+        display: token("text-display"),
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        card: token("radius-card"),
+        stock: token("radius-stock"),
+        input: token("radius-input"),
+        pill: token("radius-pill"),
+        lg: token("radius-card"),
+        md: token("radius-stock"),
+        sm: token("radius-input"),
+      },
+      spacing: {
+        "3xs": token("space-3xs"),
+        "2xs": token("space-2xs"),
+      },
+      maxWidth: {
+        container: token("container"),
+      },
+      transitionTimingFunction: {
+        snap: token("ease-snap"),
+        spring: token("ease-spring"),
+        out: token("ease-out"),
+      },
+      transitionDuration: {
+        micro: "120ms",
+        short: "220ms",
       },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
+        "accordion-down": { from: { opacity: "0" }, to: { opacity: "1" } },
+        "accordion-up": { from: { opacity: "1" }, to: { opacity: "0" } },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
@@ -83,6 +97,6 @@ const config = {
     },
   },
   plugins: [require("tailwindcss-animate")],
-} satisfies Config
+} satisfies Config;
 
-export default config
+export default config;

@@ -1,0 +1,36 @@
+:root {
+  color-scheme: light;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(2.75rem, 5vw + 1rem, 5.25rem);
+  --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
+  --color-paper: oklch(98.6% 0.008 181); --color-paper-2: oklch(96.4% 0.022 181); --color-paper-3: oklch(93.8% 0.032 181);
+  --color-ink: oklch(27.7% 0.045 193); --color-ink-2: oklch(38.6% 0.059 188); --color-muted: oklch(51.1% 0.086 186);
+  --color-rule: oklch(89.5% 0.03 181);
+  --color-accent: oklch(78.5% 0.133 182); --color-accent-deep: oklch(60% 0.104 185); --color-accent-ink: oklch(27.7% 0.045 193);
+  --color-accent-2: oklch(52% 0.094 223); --color-accent-3: oklch(69.9% 0.192 29);
+  --color-mint: oklch(77.3% 0.153 163); --color-mint-deep: oklch(50.8% 0.105 166); --color-focus: oklch(52% 0.094 223);
+  --color-card: oklch(99.4% 0.004 181); --color-edge: oklch(87% 0.05 181); --color-fringe: oklch(99.6% 0.003 181);
+  --color-sun: oklch(94.5% 0.124 102); --color-sun-deep: oklch(86.1% 0.173 92); --color-sun-ink: oklch(42.1% 0.09 58);
+  --color-kraft: oklch(60% 0.104 185); --color-sand: oklch(86.1% 0.173 92); --color-sugar: oklch(94.5% 0.124 102);
+  --color-hill-1: oklch(97.3% 0.069 103); --color-hill-2: oklch(95.3% 0.05 181); --color-leaf: oklch(77.3% 0.153 163);
+  --font-display: "Chillax", ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
+  --font-outlier: "Geist Mono", ui-monospace, monospace;
+  --radius-card: 24px; --radius-stock: 16px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px;
+  --shadow-card: 0 1px 2px oklch(27.7% 0.045 193 / 0.06), 0 12px 28px -14px oklch(27.7% 0.045 193 / 0.22);
+  --shadow-paper: drop-shadow(0 0 0.6px oklch(27.7% 0.045 193 / 0.32)) drop-shadow(1.5px 2.5px 1.5px oklch(27.7% 0.045 193 / 0.1)) drop-shadow(6px 14px 16px oklch(27.7% 0.045 193 / 0.13));
+  --tracking-display: -0.03em; --display-weight: 600;
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Hum paper: a fine fractal grain and a long fibre, generated, never a picture */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27180%27 height=%27180%27%3E%3Cfilter id=%27g%27%3E%3CfeTurbulence type=%27fractalNoise%27 baseFrequency=%27.85%27 numOctaves=%272%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .04 0 0 0 0 .16 0 0 0 0 .15 0 0 0 .07 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23g)%27/%3E%3C/svg%3E");
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27420%27 height=%27420%27%3E%3Cfilter id=%27f%27%3E%3CfeTurbulence type=%27turbulence%27 baseFrequency=%27.004 .06%27 numOctaves=%273%27 seed=%277%27 stitchTiles=%27stitch%27/%3E%3CfeColorMatrix values=%270 0 0 0 .06 0 0 0 0 .28 0 0 0 0 .26 0 0 0 .05 0%27/%3E%3C/filter%3E%3Crect width=%27100%25%27 height=%27100%25%27 filter=%27url(%23f)%27/%3E%3C/svg%3E");
+  /* torn edges from seeded value noise (draw 5ae7bc) */
+  --torn-bottom: polygon(0 0, 100% 0, 100% calc(100% - 0.6px), 98.21% calc(100% - 0.5px), 96.43% calc(100% - 0.5px), 94.64% calc(100% - 1px), 92.86% calc(100% - 0.5px), 91.07% calc(100% - 0.5px), 89.29% calc(100% - 1.4px), 87.5% calc(100% - 2.8px), 85.71% calc(100% - 3.9px), 83.93% calc(100% - 4.2px), 82.14% calc(100% - 7.9px), 80.36% calc(100% - 6.1px), 78.57% calc(100% - 9px), 76.79% calc(100% - 5.7px), 75% calc(100% - 3.4px), 73.21% calc(100% - 2.1px), 71.43% calc(100% - 0.7px), 69.64% calc(100% - 3.3px), 67.86% calc(100% - 0.5px), 66.07% calc(100% - 2.1px), 64.29% calc(100% - 4.6px), 62.5% calc(100% - 0.7px), 60.71% calc(100% - 3.8px), 58.93% calc(100% - 0.5px), 57.14% calc(100% - 2.7px), 55.36% calc(100% - 0.5px), 53.57% calc(100% - 2.4px), 51.79% calc(100% - 3.5px), 50% calc(100% - 7px), 48.21% calc(100% - 5.2px), 46.43% calc(100% - 8.6px), 44.64% calc(100% - 5.3px), 42.86% calc(100% - 8.6px), 41.07% calc(100% - 9px), 39.29% calc(100% - 8.1px), 37.5% calc(100% - 7.6px), 35.71% calc(100% - 8.7px), 33.93% calc(100% - 9px), 32.14% calc(100% - 8.7px), 30.36% calc(100% - 5.1px), 28.57% calc(100% - 8px), 26.79% calc(100% - 6.2px), 25% calc(100% - 5px), 23.21% calc(100% - 2.5px), 21.43% calc(100% - 4.2px), 19.64% calc(100% - 0.5px), 17.86% calc(100% - 3.3px), 16.07% calc(100% - 4.2px), 14.29% calc(100% - 2.9px), 12.5% calc(100% - 3.2px), 10.71% calc(100% - 2.8px), 8.93% calc(100% - 6.4px), 7.14% calc(100% - 2.7px), 5.36% calc(100% - 0.5px), 3.57% calc(100% - 0.8px), 1.79% calc(100% - 3.4px), 0% calc(100% - 1.3px));
+  --torn-top: polygon(0% 3.1px, 1.79% 0.5px, 3.57% 2.2px, 5.36% 4.7px, 7.14% 5.9px, 8.93% 6px, 10.71% 7.2px, 12.5% 7.1px, 14.29% 7.6px, 16.07% 9px, 17.86% 9px, 19.64% 8.8px, 21.43% 7.3px, 23.21% 9px, 25% 9px, 26.79% 9px, 28.57% 5.1px, 30.36% 5.1px, 32.14% 5.2px, 33.93% 8.8px, 35.71% 6.9px, 37.5% 8px, 39.29% 9px, 41.07% 6.1px, 42.86% 3.4px, 44.64% 0.5px, 46.43% 0.5px, 48.21% 0.5px, 50% 2.4px, 51.79% 1.6px, 53.57% 2.4px, 55.36% 5.7px, 57.14% 5.8px, 58.93% 3px, 60.71% 1.5px, 62.5% 0.7px, 64.29% 0.5px, 66.07% 1.9px, 67.86% 0.5px, 69.64% 0.5px, 71.43% 3.1px, 73.21% 7.2px, 75% 8.4px, 76.79% 6.4px, 78.57% 5.9px, 80.36% 2.7px, 82.14% 4.7px, 83.93% 3.8px, 85.71% 1.7px, 87.5% 0.5px, 89.29% 0.5px, 91.07% 2.6px, 92.86% 2.9px, 94.64% 3.3px, 96.43% 5.2px, 98.21% 2.9px, 100% 0.5px, 100% 100%, 0 100%);
+  --nav-height: 72px;
+}

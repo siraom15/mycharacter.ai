@@ -13,7 +13,6 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { PlusCircledIcon } from "@radix-ui/react-icons";
 import { apiFetch, jsonBody } from "@/lib/api/client";
 import type { Character, GeneratedImage } from "@/interface";
 import { useState } from "react";
@@ -118,104 +117,81 @@ export function CharacterCreationDialog({
   return (
     <div
       {...props}
-      className={cn(
-        className,
-        "flex shrink-0 items-center justify-center rounded-md border border-dashed p-2",
-      )}
+      className={cn("paper-2 flex min-h-[240px] flex-col items-start justify-end gap-3 rounded-card p-6", className)}
     >
-      <div className="mx-auto flex max-w-[420px] flex-col items-center justify-center text-center">
-        <PlusCircledIcon className="w-12 h-12 text-gray-400" />
-
-        <h3 className="mt-4 text-lg font-semibold">Add Character</h3>
-        <p className="mb-4 mt-2 text-sm text-muted-foreground">
-          Create a character to this story.
-        </p>
-        <Dialog open={open} onOpenChange={handleDialog}>
-          <DialogTrigger asChild>
-            <Button
-              size="sm"
-              className="relative bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
+      <h3 className="text-xl">Add Character</h3>
+      <p className="text-ink-2">Create a character to this story.</p>
+      <Dialog open={open} onOpenChange={handleDialog}>
+        <DialogTrigger asChild>
+          <Button size="sm">Create Character</Button>
+        </DialogTrigger>
+        <DialogContent className="max-w-xl">
+          <DialogHeader>
+            <DialogTitle>Add Character</DialogTitle>
+            <DialogDescription>Start creating your Character by adding a name and prompt.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-5">
+            <div
+              className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock"
+              aria-live="polite"
+              aria-busy={isLoading || undefined}
             >
-              Create Character
-            </Button>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Add Character</DialogTitle>
-              <DialogDescription>
-                Start creating your Character by adding a name and prompt.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="grid gap-4 py-4">
-              <div className="grid gap-2">
-                {generated ? (
-                  <Image
-                    className="rounded-lg mx-auto w-full"
-                    src={generated.image_url}
-                    alt={name ? `Generated portrait of ${name}` : "Generated character"}
-                    width={300}
-                    height={300}
-                  />
-                ) : (
-                  <div
-                    className={cn(
-                      isLoading && "animate-pulse",
-                      "rounded-lg mx-auto w-full h-[300px] bg-gray-100 flex items-center align-middle",
-                    )}
-                  ></div>
-                )}
-              </div>
-              {/* <Separator /> */}
-              <div className="grid gap-2">
-                <Label htmlFor="story">Character Name</Label>
-                <Input
-                  id="story"
-                  name="name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Eg. Harry Potter"
-                  disabled={disable}
+              {generated ? (
+                <Image
+                  className="h-full w-full object-cover"
+                  src={generated.image_url}
+                  alt={name ? `Generated portrait of ${name}` : "Generated character"}
+                  width={512}
+                  height={512}
                 />
-              </div>
-              <div className="grid gap-2">
-                <Label htmlFor="prompt">Description</Label>
-                <Input
-                  id="prompt"
-                  name="prompt"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Eg. A young wizard with round glasses and a lightning scar"
-                  disabled={disable}
-                />
-              </div>
-              <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
-              <UsageNote usage={usage} />
-            </div>
-            <DialogFooter className="gap-2">
-              <ButtonLoading
-                className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
-                isLoading={isLoading}
-                onClick={generateImage}
-                disabled={isLoading || usage?.remaining === 0}
-              >
-                {isLoading
-                  ? "Generating..."
-                  : firstTime
-                  ? "Generate Character"
-                  : "Regenerate"}
-              </ButtonLoading>
-              {!firstTime && !isLoading && (
-                <ButtonLoading
-                  className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
-                  onClick={create}
-                >
-                  Save character
-                </ButtonLoading>
+              ) : (
+                <div className="flex h-full w-full items-center justify-center p-6 text-center text-ink-soft">
+                  {isLoading ? (
+                    <span className="motion-safe:animate-pulse">Drawing your character…</span>
+                  ) : (
+                    <span>Your character appears here.</span>
+                  )}
+                </div>
               )}
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </div>
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="character-name">Character Name</Label>
+              <Input
+                id="character-name"
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Eg. Harry Potter"
+                disabled={disable}
+              />
+            </div>
+            <div className="grid gap-2">
+              <Label htmlFor="prompt">Description</Label>
+              <Input
+                id="prompt"
+                name="prompt"
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                placeholder="Eg. A young wizard with round glasses and a lightning scar"
+                disabled={disable}
+              />
+            </div>
+            <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
+            <UsageNote usage={usage} />
+          </div>
+          <DialogFooter>
+            <ButtonLoading
+              variant={firstTime ? "default" : "outline"}
+              isLoading={isLoading}
+              onClick={generateImage}
+              disabled={isLoading || usage?.remaining === 0}
+            >
+              {isLoading ? "Generating…" : firstTime ? "Generate Character" : "Regenerate"}
+            </ButtonLoading>
+            {!firstTime && !isLoading && <ButtonLoading onClick={create}>Save character</ButtonLoading>}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

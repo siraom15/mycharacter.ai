@@ -1,25 +1,8 @@
-import Image from "next/image";
-import {
-  ArrowUpIcon,
-  BookmarkIcon,
-  PlusCircledIcon,
-} from "@radix-ui/react-icons";
-
 import { cn } from "@/lib/utils";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuSub,
-  ContextMenuSubContent,
-  ContextMenuSubTrigger,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
-import { EyeIcon, ShareIcon } from "@heroicons/react/24/outline";
 import { CoverImage } from "../ui/cover-image";
 import { Character } from "@/interface";
 
+/** A character: the portrait, the name, and the start of the description it was drawn from. */
 export function CharacterCard({
   character,
   aspectRatio = "portrait",
@@ -34,19 +17,11 @@ export function CharacterCard({
   height: number;
 }) {
   return (
-    <div className={cn("space-y-3", className)} {...props}>
-      <div className="overflow-hidden rounded-md">
-        <CoverImage
-          src={character.cover_url}
-          alt={character.name}
-          width={width}
-          height={height}
-          aspectRatio={aspectRatio}
-        />
-      </div>
-      <div className="space-y-1 text-sm">
-        <h3 className="font-medium leading-none">{character.name}</h3>
-        <p className="text-xs text-muted-foreground">
+    <div className={cn("flex flex-col gap-3", className)} {...props}>
+      <CoverImage src={character.cover_url} alt={character.name} width={width} height={height} aspectRatio={aspectRatio} />
+      <div className="flex flex-col gap-1 px-1">
+        <h3 className="text-lg leading-tight">{character.name}</h3>
+        <p className="text-sm text-ink-soft">
           {character.prompt.length > 100 ? `${character.prompt.slice(0, 100)}…` : character.prompt}
         </p>
       </div>
