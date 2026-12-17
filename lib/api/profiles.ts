@@ -6,7 +6,7 @@ import { resolveUrl } from "./storage";
 export async function getProfile(supabase: SupabaseClient, user: User): Promise<Profile> {
   const { data, error } = await supabase
     .from("profiles")
-    .select("id, username, full_name, website, avatar_url")
+    .select("id, username, full_name, website, avatar_url, onboarded_at")
     .eq("id", user.id)
     .maybeSingle();
   if (error) throw fromSupabase(error, "Profile");
@@ -18,6 +18,7 @@ export async function getProfile(supabase: SupabaseClient, user: User): Promise<
     full_name: data?.full_name ?? null,
     website: data?.website ?? null,
     avatar_url: await resolveUrl(supabase, "avatars", data?.avatar_url ?? null),
+    onboarded: !!data?.onboarded_at,
   };
 }
 

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
 import NextTopLoader from "nextjs-toploader";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 
 export const metadata: Metadata = {
   title: "MyCharacter.AI",
@@ -14,7 +15,7 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         {/* Chillax, Hum's one family, from Fontshare (display swap) */}
         <link rel="preconnect" href="https://api.fontshare.com" />
@@ -32,8 +33,10 @@ export default async function RootLayout({
           speed={200}
           shadow={false}
         />
-        <main>{children}</main>
-        <Toaster />
+        <ThemeProvider>
+          <main>{children}</main>
+          <Toaster />
+        </ThemeProvider>
       </body>
     </html>
   );

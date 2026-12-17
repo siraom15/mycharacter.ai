@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { ButtonLoading } from "@/components/ui/button-loading";
@@ -25,10 +26,12 @@ interface CharacterDetailDialogProps {
   /** The story's creator may remove characters. */
   canEdit?: boolean;
   onDeleted?: (id: string) => void;
+  /** In the gallery: the story the character belongs to, linked from the dialog. */
+  story?: { id: string; name: string; owner: string | null };
 }
 
 /** A character card that opens to the full portrait, its description and how it was made. */
-export function CharacterDetailDialog({ character, canEdit, onDeleted }: CharacterDetailDialogProps) {
+export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: CharacterDetailDialogProps) {
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -99,6 +102,17 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted }: Charact
               <div className="flex flex-col gap-1">
                 <dt className="text-sm text-ink-soft">Made with</dt>
                 <dd className="break-words text-sm">{character.model}</dd>
+              </div>
+            )}
+            {story && (
+              <div className="flex flex-col gap-1">
+                <dt className="text-sm text-ink-soft">Story</dt>
+                <dd>
+                  <Link href={`/app/story/${story.id}`} className="link">
+                    {story.name}
+                  </Link>
+                  {story.owner ? <span className="text-ink-soft"> by {story.owner}</span> : null}
+                </dd>
               </div>
             )}
             <div className="flex flex-col gap-1">

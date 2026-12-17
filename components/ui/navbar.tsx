@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "./button";
 import { Icons } from "./icons";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   isLoggedIn: boolean;
@@ -18,6 +19,7 @@ export function Navbar({ isLoggedIn, className, ...props }: NavbarProps) {
             MyCharacter.AI
           </a>
           <div className="flex items-center gap-3">
+            <ThemeToggle variant="icon" />
             <Link
               href="https://github.com/siraom15/mycharacter.ai/"
               target="_blank"

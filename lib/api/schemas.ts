@@ -44,9 +44,18 @@ export const profileUpdate = z
       .regex(/^[a-zA-Z0-9_.-]+$/, "Use letters, numbers, dots, dashes or underscores."),
     full_name: trimmed(120).nullable(),
     website: z.union([z.literal(""), z.string().trim().url("Enter a full URL, like https://example.com")]).nullable(),
+    /** Mark the welcome flow as finished. */
+    onboarded: z.literal(true),
   })
   .partial()
   .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
+
+export const galleryQuery = z.object({
+  q: trimmed(100).optional(),
+  style: z.enum(STYLE_IDS).optional(),
+  limit: z.coerce.number().int().min(1).max(48).default(24),
+  offset: z.coerce.number().int().min(0).default(0),
+});
 
 export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
