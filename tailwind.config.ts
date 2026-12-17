@@ -18,7 +18,7 @@ const config = {
         paper: { DEFAULT: token("color-paper"), 2: token("color-paper-2"), 3: token("color-paper-3") },
         ink: { DEFAULT: token("color-ink"), 2: token("color-ink-2"), soft: token("color-muted") },
         rule: token("color-rule"),
-        pear: { DEFAULT: token("color-accent"), deep: token("color-accent-deep"), ink: token("color-accent-ink") },
+        brand: { DEFAULT: token("color-accent"), deep: token("color-accent-deep"), ink: token("color-accent-ink") },
         link: token("color-accent-2"),
         coral: token("color-accent-3"),
         mint: { DEFAULT: token("color-mint"), deep: token("color-mint-deep") },
@@ -26,6 +26,7 @@ const config = {
         edge: token("color-edge"),
         kraft: token("color-kraft"),
         sugar: token("color-sugar"),
+        sun: { DEFAULT: token("color-sun"), deep: token("color-sun-deep"), ink: token("color-sun-ink") },
         // shadcn names, mapped in globals.css
         border: token("border"),
         input: token("input"),

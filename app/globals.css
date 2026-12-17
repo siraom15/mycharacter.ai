@@ -1,6 +1,6 @@
-/* Hallmark · shape: Split Studio (/), app screen (/app/*) · genre: playful · theme: Hum (by request) · redesign: full
+/* Hallmark · shape: Split Studio (/), app screen (/app/*) · genre: playful · theme: Hum materials in the MyCharacter.AI palette (teal, yellow, coral; by request) · redesign: full
  * hero: Counter (/), Settled (/auth/login, /auth/signup) · nav: slab · footer: mast · imagery: the product's own output (Marry, Catie) · signature: Marry's character card on torn paper, her two portraits behind a pill switch
- * job: join · axes: light/rounded-sans/chromatic-yellow · posture: full-palette · contrast: pass · fold: pass · draw: 5ae7bc · v2.0.0 */
+ * job: join · axes: light/rounded-sans/chromatic-teal · posture: full-palette · contrast: pass · fold: pass · draw: 5ae7bc · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the copy is the owner's and stays; the argument is carried by Marry's card, one character shown two ways */
 /* Hallmark · reworded "200" and "3,999" and "842" to nothing, the counters are removed · 46a names invented figures; the database holds none of them */
 /* Hallmark · dropped sw-gradient-0, wave · the SVG wave art and its gradient ids gave way to torn paper edges */
@@ -62,7 +62,7 @@
     font-synthesis: none;
     caret-color: var(--color-accent-2);
   }
-  ::selection { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); }
+  ::selection { background: color-mix(in oklab, var(--color-sun-deep) 55%, transparent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
   h1, h2, h3 {
@@ -108,6 +108,7 @@
   .paper-stock { background-color: var(--color-card); background-image: var(--grain), var(--fibre); }
   .paper-2 { background-color: var(--color-paper-2); background-image: var(--grain), var(--fibre); }
   .paper-ink { background-color: var(--color-ink); background-image: var(--grain); color: var(--color-paper); }
+  .paper-sun { background-color: var(--color-sun); background-image: var(--grain), var(--fibre); color: var(--color-sun-ink); }
 
   /* A cut sheet: light from the top left, shadows fall down and right */
   .sheet { filter: var(--shadow-paper); }
@@ -199,7 +200,7 @@
   .pill[aria-pressed="true"], .pill[aria-selected="true"] { color: var(--color-paper); background-color: var(--color-ink); box-shadow: 0 2px 0 0 var(--color-ink-2); }
 
   /* Emphasis is a pear highlighter band behind the words, never inside a head */
-  mark { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding-inline: 0.1em; border-radius: 4px; }
+  mark { background: color-mix(in oklab, var(--color-sun-deep) 60%, transparent); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding-inline: 0.1em; border-radius: 4px; }
   .link { color: var(--color-accent-2); text-decoration: underline; text-underline-offset: 0.18em; }
   .link:hover { text-decoration-thickness: 2px; }
 

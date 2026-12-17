@@ -2,12 +2,12 @@ import Image from "next/image";
 import { StoryWaveBottom } from "./story-wave-bottom";
 import { StoryWaveTop } from "./story-wave-top";
 
-/** Public stories on a torn ink sheet, led by Catie, a character from the community. */
+/** Public stories on a torn yellow sheet (the old yellow band), led by Catie, a character from the community. */
 export function StoryStats() {
   return (
     <section aria-labelledby="public-stories-head" className="relative mt-[var(--section-gap-s)]">
       <StoryWaveTop />
-      <div className="paper-ink py-[var(--section-gap-s)]">
+      <div className="paper-sun py-[var(--section-gap-s)]">
         <div className="container grid items-center gap-y-10 gap-x-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
           <figure className="sheet mx-auto w-full max-w-[560px] lg:order-2">
             <div className="paper-stock flex flex-col gap-4 rounded-card p-5 text-ink">
@@ -26,10 +26,10 @@ export function StoryStats() {
             </div>
           </figure>
           <div className="flex flex-col gap-6 lg:order-1">
-            <h2 id="public-stories-head" className="text-display-s text-paper">
+            <h2 id="public-stories-head" className="text-display-s text-sun-ink">
               Our public stories
             </h2>
-            <p className="text-lead max-w-[40ch] text-paper">Discover stories from our community of creators.</p>
+            <p className="text-lead max-w-[40ch] text-sun-ink">Discover stories from our community of creators.</p>
           </div>
         </div>
       </div>
