@@ -119,12 +119,7 @@ bun dev
 
 3. Setup environment `.env.local`
 
-```js
-WIZMODEL_TOKEN = your_token;
-WIZMODEL_API_ENDPOINT = your_api_endpoint;
-NEXT_PUBLIC_SUPABASE_URL = your_supabase_url;
-NEXT_PUBLIC_SUPABASE_ANON_KEY = your_supabase_anon_key;
-```
+Copy `.env.example` to `.env.local` and fill it in. It lists every variable with a short explanation.
 
 4. Start your site
 
@@ -154,6 +149,17 @@ The web app is a client of a versioned JSON API under `/api/v1`, so other client
 - **Auth:** the Supabase session cookie, or `Authorization: Bearer <Supabase access token>`.
 - **Responses:** `{ "data": ..., "meta"?: { total, limit, offset } }` on success, `{ "error": { "code", "message", "details"? } }` on failure.
 - **Images:** returned as short-lived signed URLs (`cover_url`, `avatar_url`, `image_url`).
+
+### Character images
+
+`POST /api/v1/characters/generate` draws a character from a description and a style (`GET /api/v1/characters/styles`). The model is picked by `IMAGE_PROVIDER`:
+
+| `IMAGE_PROVIDER` | Model | Cost | Needs |
+| --- | --- | --- | --- |
+| `cloudflare` (default) | FLUX.1 [schnell] on Cloudflare Workers AI | Free daily allowance | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |
+| `replicate` | FLUX dev on Replicate (`REPLICATE_MODEL` to change) | Paid per image | `REPLICATE_API_TOKEN` |
+
+Each user can generate `GENERATION_DAILY_LIMIT` images per rolling 24 hours (default 20); failed generations don't count. `GET /api/v1/me/usage` shows what's left. Every character keeps the style, model and seed it was made with.
 
 ### Database
 

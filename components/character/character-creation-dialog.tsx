@@ -20,6 +20,7 @@ import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
 import { useToast } from "../ui/use-toast";
 import Image from "next/image";
+import { StylePicker, UsageNote, useGenerationUsage } from "./style-picker";
 
 interface CharacterCreationDialogProp
   extends React.HTMLAttributes<HTMLDivElement> {
@@ -41,6 +42,9 @@ export function CharacterCreationDialog({
   const [disable, setDisable] = useState<boolean>(false);
   const [firstTime, setFirstTime] = useState<boolean>(true);
   const [generated, setGenerated] = useState<GeneratedImage | null>(null);
+  const [style, setStyle] = useState<string | null>(null);
+  const { data: usageData, mutate: mutateUsage } = useGenerationUsage();
+  const usage = usageData?.data;
 
   const { toast } = useToast();
 
@@ -57,13 +61,14 @@ export function CharacterCreationDialog({
     setDisable(false);
     setFirstTime(true);
     setGenerated(null);
+    setStyle(null);
   };
 
   const generateImage = async () => {
-    if (!name || !prompt) {
+    if (!name.trim() || !prompt.trim()) {
       toast({
-        title: "Fail to Create Character",
-        description: "Please fill all fields.",
+        title: "Add a name and a description",
+        description: "Both are needed to draw your character.",
         variant: "destructive",
       });
       return;
@@ -73,16 +78,18 @@ export function CharacterCreationDialog({
     try {
       const image = await apiFetch<GeneratedImage>("/characters/generate", {
         method: "POST",
-        body: jsonBody({ prompt }),
+        body: jsonBody({ prompt, ...(style ? { style } : {}) }),
       });
       setGenerated(image);
       setFirstTime(false);
+      mutateUsage();
     } catch (error) {
       toast({
         title: "Couldn't generate the character",
         description: error instanceof Error ? error.message : "Please try again.",
         variant: "destructive",
       });
+      mutateUsage();
     } finally {
       setIsLoading(false);
     }
@@ -94,7 +101,7 @@ export function CharacterCreationDialog({
     try {
       const character = await apiFetch<Character>(`/stories/${storyId}/characters`, {
         method: "POST",
-        body: jsonBody({ name, prompt, image_path: generated.image_path }),
+        body: jsonBody({ name, prompt, generation_id: generated.generation_id }),
       });
       toast({ title: "Character added", description: `${character.name} is now part of this story.` });
       onCreated?.(character);
@@ -145,7 +152,7 @@ export function CharacterCreationDialog({
                   <Image
                     className="rounded-lg mx-auto w-full"
                     src={generated.image_url}
-                    alt="generated image"
+                    alt={name ? `Generated portrait of ${name}` : "Generated character"}
                     width={300}
                     height={300}
                   />
@@ -171,22 +178,25 @@ export function CharacterCreationDialog({
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="prompt">Prompt</Label>
+                <Label htmlFor="prompt">Description</Label>
                 <Input
                   id="prompt"
                   name="prompt"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="Eg. A young wizard."
+                  placeholder="Eg. A young wizard with round glasses and a lightning scar"
                   disabled={disable}
                 />
               </div>
+              <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
+              <UsageNote usage={usage} />
             </div>
             <DialogFooter className="gap-2">
               <ButtonLoading
                 className="bg-gradient-to-r hover:bg-gradient-to-tr from-teal-400 to-yellow-400"
                 isLoading={isLoading}
                 onClick={generateImage}
+                disabled={isLoading || usage?.remaining === 0}
               >
                 {isLoading
                   ? "Generating..."

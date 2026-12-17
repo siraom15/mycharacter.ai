@@ -12,6 +12,10 @@ export type Character = {
   name: string;
   prompt: string;
   cover_url: string | null;
+  /** How the image was made; null for characters created before Phase 2. */
+  style: string | null;
+  model: string | null;
+  seed: number | null;
   created_at: string;
 };
 
@@ -48,9 +52,28 @@ export type Profile = {
 };
 
 export type GeneratedImage = {
-  /** Pass this to POST /api/v1/stories/:id/characters as image_path. */
-  image_path: string;
+  /** Pass this to POST /api/v1/stories/:id/characters to save the character. */
+  generation_id: string;
   image_url: string;
+  style: string;
+  model: string;
+  seed: number;
+  /** Generations left in the current 24-hour window. */
+  remaining: number;
+};
+
+export type StyleOption = {
+  id: string;
+  label: string;
+  description: string;
+};
+
+export type GenerationUsage = {
+  used: number;
+  limit: number;
+  remaining: number;
+  /** When the next slot frees up, if the limit is reached. */
+  resets_at: string | null;
 };
 
 export type ListMeta = {

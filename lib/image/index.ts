@@ -1,34 +1,34 @@
 import "server-only";
-import { ApiError } from "@/lib/api/http";
+import { cloudflareProvider } from "./cloudflare";
+import { replicateProvider } from "./replicate";
+import type { ImageProvider } from "./types";
 
-export interface GeneratedImageBytes {
-  bytes: Uint8Array;
-  contentType: string;
-}
+export { ProviderError } from "./types";
+export type { GenerateResult, ImageProvider } from "./types";
+
+const PROVIDERS: Record<string, () => ImageProvider> = {
+  cloudflare: cloudflareProvider,
+  replicate: replicateProvider,
+};
 
 /**
- * Generate a character image from a prompt. Runs on the server only, so provider
- * tokens never reach the browser. Phase 2 adds a free/paid provider switch here.
+ * The provider chosen by IMAGE_PROVIDER: "cloudflare" (free, the default) or "replicate" (paid).
+ * Provider tokens are read here, on the server, and never reach the browser.
  */
-export async function generateCharacterImage(prompt: string): Promise<GeneratedImageBytes> {
-  const endpoint = process.env.WIZMODEL_API_ENDPOINT;
-  const token = process.env.WIZMODEL_TOKEN;
-  if (!endpoint || !token) {
-    throw new ApiError(503, "generator_unavailable", "Character generation isn't set up yet. Please try again later.");
+export function getImageProvider(): ImageProvider {
+  const id = (process.env.IMAGE_PROVIDER || "cloudflare").toLowerCase();
+  const make = PROVIDERS[id];
+  if (!make) {
+    throw new Error(`Unknown IMAGE_PROVIDER "${id}". Use one of: ${Object.keys(PROVIDERS).join(", ")}.`);
   }
-
-  const res = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ prompt, steps: 100 }),
-    cache: "no-store",
-  });
-  const result = await res.json().catch(() => null);
-  const base64: unknown = result?.images?.[0];
-  if (!res.ok || typeof base64 !== "string") {
-    console.error("[image] generation failed", res.status, result);
-    throw new ApiError(502, "generation_failed", "We couldn't generate that character. Please try again.");
-  }
-
-  return { bytes: Uint8Array.from(Buffer.from(base64, "base64")), contentType: "image/png" };
+  return make();
 }
+
+/** Generations each user may make per rolling 24 hours. */
+export function dailyGenerationLimit(): number {
+  const n = Number(process.env.GENERATION_DAILY_LIMIT);
+  return Number.isInteger(n) && n > 0 ? n : 20;
+}
+
+/** A random seed in the 32-bit range every provider accepts. */
+export const randomSeed = () => Math.floor(Math.random() * 2_147_483_647);

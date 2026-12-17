@@ -16,6 +16,7 @@ import { PlusCircleIcon } from "@heroicons/react/24/outline";
 import { useState } from "react";
 import { apiFetch, jsonBody } from "@/lib/api/client";
 import type { GeneratedImage } from "@/interface";
+import { StylePicker, UsageNote, useGenerationUsage } from "./style-picker";
 import { ButtonLoading } from "../ui/button-loading";
 import Image from "next/image";
 import { useToast } from "../ui/use-toast";
@@ -25,6 +26,8 @@ export function GenerateCharacter() {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [resultImageUrl, setResultImageUrl] = useState<string>("");
   const [copyPrompt, setCopyPrompt] = useState("");
+  const [style, setStyle] = useState<string | null>(null);
+  const { data: usageData, mutate: mutateUsage } = useGenerationUsage();
   const { toast } = useToast();
 
   const generateCharacter = async () => {
@@ -32,7 +35,7 @@ export function GenerateCharacter() {
     try {
       const image = await apiFetch<GeneratedImage>("/characters/generate", {
         method: "POST",
-        body: jsonBody({ prompt }),
+        body: jsonBody({ prompt, ...(style ? { style } : {}) }),
       });
       setResultImageUrl(image.image_url);
       setCopyPrompt(prompt);
@@ -45,6 +48,7 @@ export function GenerateCharacter() {
       });
     } finally {
       setIsLoading(false);
+      mutateUsage();
     }
   };
 
@@ -97,20 +101,23 @@ export function GenerateCharacter() {
             </DialogHeader>
             <div className="grid gap-4 py-4">
               <div className="grid gap-2">
-                <Label htmlFor="url">Prompt</Label>
+                <Label htmlFor="character-description">Description</Label>
                 <Input
-                  id="url"
-                  placeholder="Please input a prompt"
+                  id="character-description"
+                  placeholder="Eg. A detective with a pet cat"
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   disabled={isLoading}
                 />
               </div>
+              <StylePicker value={style} onChange={setStyle} disabled={isLoading} />
+              <UsageNote usage={usageData?.data} />
             </div>
             <DialogFooter>
               <ButtonLoading
                 onClick={handleGenerateCharacter}
                 isLoading={isLoading}
+                disabled={isLoading || usageData?.data.remaining === 0}
               >
                 Generate Character
               </ButtonLoading>
