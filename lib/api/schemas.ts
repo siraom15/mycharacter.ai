@@ -33,7 +33,7 @@ export const characterGenerate = z.object({
   /** The user's description of the character; the style template is added on the server. */
   prompt: trimmed(1000).min(1, "Describe the character."),
   style: z.enum(STYLE_IDS, { message: "Pick one of the listed styles." }).optional(),
-  /** Reuse a seed to get a similar image again. */
+  /** Reuse a seed to get a similar image again (ignored by models without seeds). */
   seed: z.number().int().min(0).max(2_147_483_647).optional(),
 });
 

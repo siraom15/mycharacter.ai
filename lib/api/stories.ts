@@ -29,7 +29,10 @@ type StoryRow = {
   profiles: ProfileRow;
 };
 
-export const STORY_SELECT = "id, owner, name, description, cover, is_public, likes, views, created_at, profiles(id, username)";
+// Name the owner foreign key: story_likes and saved_stories also link stories to
+// profiles, so a bare `profiles(...)` embed is ambiguous (PostgREST error PGRST201).
+export const STORY_SELECT =
+  "id, owner, name, description, cover, is_public, likes, views, created_at, profiles!stories_owner_fkey(id, username)";
 const CHARACTER_SELECT = "id, story_id, name, prompt, cover, style, model, seed, created_at";
 
 function toStory(row: StoryRow, urls: Map<string, string>): Story {

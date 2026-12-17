@@ -57,7 +57,8 @@ export type GeneratedImage = {
   image_url: string;
   style: string;
   model: string;
-  seed: number;
+  /** null when the model doesn't take a seed (Cloudflare). */
+  seed: number | null;
   /** Generations left in the current 24-hour window. */
   remaining: number;
 };
