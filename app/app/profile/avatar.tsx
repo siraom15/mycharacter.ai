@@ -1,72 +1,42 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { createClient } from "@/utils/supabase/client";
+
+import { useId, useState } from "react";
 import Image from "next/image";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { ButtonLoading } from "@/components/ui/button-loading";
 import { Label } from "@/components/ui/label";
+import { useToast } from "@/components/ui/use-toast";
+import type { Profile } from "@/interface";
+import { apiFetch } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 
 export default function AvatarForm({
-  uid,
   url,
   size,
-  onUpload,
+  onUploaded,
 }: {
-  uid: string | null;
   url: string | null;
   size: number;
-  onUpload: (url: string) => void;
+  onUploaded: (profile: Profile) => void;
 }) {
-  const supabase = createClient();
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(url);
+  const inputId = useId();
   const [uploading, setUploading] = useState(false);
+  const { toast } = useToast();
 
-  useEffect(() => {
-    async function downloadImage(path: string) {
-      try {
-        const { data, error } = await supabase.storage
-          .from("avatars")
-          .download(path);
-        if (error) {
-          throw error;
-        }
-
-        const url = URL.createObjectURL(data);
-        setAvatarUrl(url);
-      } catch (error) {
-        console.log("Error downloading image: ", error);
-      }
-    }
-
-    if (url) downloadImage(url);
-  }, [url, supabase]);
-
-  const uploadAvatar: React.ChangeEventHandler<HTMLInputElement> = async (
-    event,
-  ) => {
+  const uploadAvatar: React.ChangeEventHandler<HTMLInputElement> = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setUploading(true);
     try {
-      setUploading(true);
-
-      if (!event.target.files || event.target.files.length === 0) {
-        throw new Error("You must select an image to upload.");
-      }
-
-      const file = event.target.files[0];
-      const fileExt = file.name.split(".").pop();
-      const filePath = `${uid}-${Math.random()}.${fileExt}`;
-
-      const { error: uploadError } = await supabase.storage
-        .from("avatars")
-        .upload(filePath, file);
-
-      if (uploadError) {
-        throw uploadError;
-      }
-
-      onUpload(filePath);
-    } catch (error) {
-      alert("Error uploading avatar!");
+      const form = new FormData();
+      form.append("file", file);
+      onUploaded(await apiFetch<Profile>("/me/avatar", { method: "POST", body: form }));
+      toast({ title: "Avatar updated" });
+    } catch (err) {
+      toast({
+        variant: "destructive",
+        title: "Couldn't upload your avatar",
+        description: err instanceof Error ? err.message : "Please try again.",
+      });
     } finally {
       setUploading(false);
     }
@@ -74,36 +44,27 @@ export default function AvatarForm({
 
   return (
     <div className="flex items-center gap-4">
-      {avatarUrl ? (
+      {url ? (
         <Image
           width={size}
           height={size}
-          src={avatarUrl}
-          alt="Avatar"
-          className="avatar image rounded-full"
+          src={url}
+          alt="Your avatar"
+          className="rounded-full object-cover"
           style={{ height: size, width: size }}
         />
       ) : (
-        <div
-          className="avatar no-image"
-          style={{ height: size, width: size }}
-        />
+        <div className="rounded-full bg-muted" style={{ height: size, width: size }} />
       )}
-      <div style={{ width: size }}>
-        <Label
-          className={cn(uploading && 'text-gray-500 animate-pulse',"button primary block")}
-          htmlFor="single"
-        >
-          {uploading ? "Uploading..." : "Upload"} Avatar
+      <div>
+        <Label htmlFor={inputId} className={cn("cursor-pointer underline", uploading && "text-gray-500 animate-pulse")}>
+          {uploading ? "Uploading…" : "Upload avatar"}
         </Label>
         <input
-          style={{
-            visibility: "hidden",
-            position: "absolute",
-          }}
+          id={inputId}
           type="file"
-          id="single"
-          accept="image/*"
+          accept="image/png,image/jpeg,image/webp,image/gif"
+          className="sr-only"
           onChange={uploadAvatar}
           disabled={uploading}
         />

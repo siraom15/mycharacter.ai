@@ -17,7 +17,8 @@ import { ListBulletIcon } from "@heroicons/react/24/outline";
 import { PlusCircledIcon, PlusIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { ButtonLoading } from "../ui/button-loading";
-import { createStory } from "@/app/app/my-story/action";
+import { apiFetch, jsonBody } from "@/lib/api/client";
+import type { StoryDetail } from "@/interface";
 import { useToast } from "../ui/use-toast";
 import { useRouter } from "next/navigation";
 import { Switch } from "../ui/switch";
@@ -49,32 +50,24 @@ export function StoryCreationDialog({
         setIsLoading(false);
         return;
       }
-      const { error, errorMessage, data } = await createStory({
-        name: storyName,
-        description,
-        is_public: publicMode,
+      const story = await apiFetch<StoryDetail>("/stories", {
+        method: "POST",
+        body: jsonBody({ name: storyName, description, is_public: publicMode }),
       });
-      if (!error) {
-        toast({
-          title: "Create Story Success",
-          description: "Story has been created",
-          variant: "default",
-        });
-        setOpen(false);
-        router.push(`/app/story/${data?.id}`);
-      } else {
-        toast({
-          title: "Fail to Create Story",
-          description: "Please try again later." + errorMessage,
-          variant: "destructive",
-        });
-      }
+      toast({ title: "Story created", description: "Now add some characters to it." });
+      setOpen(false);
       setStoryName("");
       setDescription("");
       setPublicMode(false);
-      setIsLoading(false);
+      router.push(`/app/story/${story.id}`);
     } catch (e) {
-      console.log(e);
+      toast({
+        title: "Couldn't create the story",
+        description: e instanceof Error ? e.message : "Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
   return (

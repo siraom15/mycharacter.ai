@@ -1,0 +1,46 @@
+import { z } from "zod";
+
+const trimmed = (max: number) => z.string().trim().max(max);
+
+export const idParam = z.string().uuid({ message: "The id is not valid." });
+
+export const listQuery = z.object({
+  q: trimmed(100).optional(),
+  limit: z.coerce.number().int().min(1).max(50).default(24),
+  offset: z.coerce.number().int().min(0).default(0),
+});
+
+export const storyCreate = z.object({
+  name: trimmed(120).min(1, "Give the story a name."),
+  description: trimmed(2000).default(""),
+  is_public: z.boolean().default(false),
+});
+
+export const storyUpdate = storyCreate
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
+
+export const characterCreate = z.object({
+  name: trimmed(120).min(1, "Give the character a name."),
+  prompt: trimmed(2000).min(1, "Describe the character."),
+  /** Storage path returned by POST /api/v1/characters/generate. */
+  image_path: z.string().min(1).max(500),
+});
+
+export const characterGenerate = z.object({
+  prompt: trimmed(2000).min(1, "Describe the character."),
+});
+
+export const profileUpdate = z
+  .object({
+    username: trimmed(40)
+      .min(3, "Usernames need at least 3 characters.")
+      .regex(/^[a-zA-Z0-9_.-]+$/, "Use letters, numbers, dots, dashes or underscores."),
+    full_name: trimmed(120).nullable(),
+    website: z.union([z.literal(""), z.string().trim().url("Enter a full URL, like https://example.com")]).nullable(),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
+
+export const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif"] as const;
+export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;

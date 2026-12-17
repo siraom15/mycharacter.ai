@@ -14,6 +14,7 @@ interface CharacterListProps extends React.HTMLAttributes<HTMLDivElement> {
   characters: Character[];
   isLoading: boolean;
   showCreateCharacter?: boolean;
+  onCharacterCreated?: (character: Character) => void;
 }
 
 export const CharacterList = ({
@@ -21,6 +22,7 @@ export const CharacterList = ({
   characters,
   isLoading,
   showCreateCharacter,
+  onCharacterCreated,
 }: CharacterListProps) => {
   const [search, setSearch] = useState<string>("");
 
@@ -59,6 +61,7 @@ export const CharacterList = ({
             <CharacterCreationDialog
               className="w-full min-h[150px]"
               storyId={storyId}
+              onCreated={onCharacterCreated}
             />
           )}
           {filteredCharacters.length > 0 ? (
@@ -75,7 +78,7 @@ export const CharacterList = ({
           ) : (
             <EmptyPlaceholder
               className="col-span-6"
-              title="No Character Founded"
+              title="No characters yet"
               description="Start by creating a new character."
             />
           )}
