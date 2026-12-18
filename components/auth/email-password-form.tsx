@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 import { Icons } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -39,7 +39,6 @@ function validate(mode: Mode, name: "email" | "password", value: string): string
 
 /** Email and password sign-in or sign-up, with errors shown at the field when you leave it. */
 export function EmailPasswordForm({ mode }: { mode: Mode }) {
-  const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
 
@@ -76,31 +75,23 @@ export function EmailPasswordForm({ mode }: { mode: Mode }) {
     setFormError(null);
     setIsLoading(true);
     const data = new FormData(e.currentTarget);
+    data.set("next", next);
     try {
+      // On success both actions redirect from the server: Next.js renders the app page in the
+      // same response and the call resolves with no result. Keep the button busy until it shows.
       if (mode === "login") {
-        const { errorMessage } = await login(data);
-        if (errorMessage) {
-          setFormError(errorMessage);
-          return;
-        }
-        router.push(next);
-        router.refresh();
+        const result = await login(data);
+        if (!result) return;
+        setFormError(result.errorMessage);
       } else {
         const result = await signup(data);
-        if (result.status === "error") {
-          setFormError(result.errorMessage);
-          return;
-        }
-        if (result.status === "signed_in") {
-          router.push(next);
-          router.refresh();
-          return;
-        }
-        setConfirmSent(true);
+        if (!result) return;
+        if (result.status === "error") setFormError(result.errorMessage);
+        else setConfirmSent(true);
       }
+      setIsLoading(false);
     } catch {
       setFormError("We couldn't reach the server. Check your connection and try again.");
-    } finally {
       setIsLoading(false);
     }
   };
@@ -174,7 +165,10 @@ export function EmailPasswordForm({ mode }: { mode: Mode }) {
         </ButtonLoading>
         <p className="text-ink-2">
           {isLogin ? "Don't have an account?" : "Already signup?"}{" "}
-          <Link href={isLogin ? "/auth/signup" : "/auth/login"} className="link">
+          <Link
+            href={`${isLogin ? "/auth/signup" : "/auth/login"}${params.get("next") ? `?next=${encodeURIComponent(next)}` : ""}`}
+            className="link"
+          >
             {isLogin ? "Sign up" : "Sign In"}
           </Link>
         </p>

@@ -1,7 +1,7 @@
 import { requireUser } from "@/lib/api/auth";
 import { ApiError, fromSupabase, noContent, notFound, route } from "@/lib/api/http";
 import { idParam } from "@/lib/api/schemas";
-import { isOwnPath } from "@/lib/api/storage";
+import { forgetSignedUrl, isOwnPath } from "@/lib/api/storage";
 
 /**
  * DELETE /api/v1/characters/:id — remove a character from its story (story owner only).
@@ -28,6 +28,7 @@ export const DELETE = route<{ id: string }>(async (req, { params }) => {
   // Best effort: the character is gone either way.
   const cover = character.cover as string | null;
   if (cover && isOwnPath(user.id, cover)) {
+    forgetSignedUrl("images", cover);
     const { error: storageError } = await supabase.storage.from("images").remove([cover]);
     if (storageError) console.warn("[api] could not remove character image", storageError.message);
   }

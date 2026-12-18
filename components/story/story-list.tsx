@@ -47,8 +47,12 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
           {!search && showCreateStory && <StoryCreationDialog className="w-full" />}
           {filteredStories.length > 0 ? (
-            filteredStories.map((story: Story) => (
-              <StoryCard key={story.id} story={story} className="w-full" aspectRatio="square" width={300} height={300} />
+            filteredStories.map((story: Story, i) => (
+              <StoryCard
+                key={story.id}
+                story={story}
+                className="rise w-full"
+                style={{ "--i": Math.min(i, 12) } as React.CSSProperties} aspectRatio="square" width={300} height={300} />
             ))
           ) : (
             <EmptyPlaceholder

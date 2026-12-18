@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
 import AvatarForm from "@/app/app/profile/avatar";
 import { StoryForm, type StoryFormValues } from "@/components/story/story-form";
 import type { Profile, StoryDetail } from "@/interface";
-import { ApiClientError, apiFetch, jsonBody, useApi } from "@/lib/api/client";
+import { ApiClientError, apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
 import { safeNext } from "@/lib/auth/redirect";
 import { HowItWorks } from "./how-it-works";
 
@@ -35,6 +35,7 @@ export function WelcomeFlow() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const { toast } = useToast();
+  const refreshLists = useRefreshStoryLists();
   const { data, error, isLoading, mutate } = useApi<Profile>("/me/profile");
   const profile = data?.data;
 
@@ -103,6 +104,7 @@ export function WelcomeFlow() {
   const createFirstStory = async (values: StoryFormValues) => {
     try {
       const story = await apiFetch<StoryDetail>("/stories", { method: "POST", body: jsonBody(values) });
+      refreshLists();
       await finish(`/app/story/${story.id}`);
     } catch (err) {
       toast({

@@ -10,8 +10,33 @@ const SIGNED_URL_SECONDS = 60 * 60;
 const isStaticPath = (path: string) => path.startsWith("/") || /^https?:\/\//.test(path);
 
 /**
+ * Signed URLs reused across requests on this server instance. Both buckets are readable by
+ * anyone (storage policy), so a URL signed for one caller reveals nothing to another. Reusing
+ * them saves a Storage round trip and, because the URL stays the same, lets browsers and the
+ * Next.js image optimizer cache the picture instead of fetching it again.
+ */
+const signedCache = new Map<string, { url: string; expiresAt: number }>();
+const REUSE_MARGIN_MS = 10 * 60 * 1000; // hand out a cached URL only while it has 10+ minutes left
+const CACHE_LIMIT = 5000;
+
+function cached(bucket: Bucket, path: string): string | null {
+  const hit = signedCache.get(`${bucket}/${path}`);
+  if (!hit) return null;
+  if (hit.expiresAt - Date.now() < REUSE_MARGIN_MS) {
+    signedCache.delete(`${bucket}/${path}`);
+    return null;
+  }
+  return hit.url;
+}
+
+/** Forget a path's URL, e.g. after its file is replaced or removed. */
+export function forgetSignedUrl(bucket: Bucket, path: string) {
+  signedCache.delete(`${bucket}/${path}`);
+}
+
+/**
  * Turn storage paths into URLs the client can load directly.
- * Buckets are private, so this signs them in one batch per bucket.
+ * Buckets are private, so uncached paths are signed in one batch per bucket.
  */
 export async function resolveUrls(
   supabase: SupabaseClient,
@@ -22,7 +47,12 @@ export async function resolveUrls(
   const toSign: string[] = [];
   for (const path of Array.from(new Set(paths))) {
     if (!path) continue;
-    if (isStaticPath(path)) urls.set(path, path);
+    if (isStaticPath(path)) {
+      urls.set(path, path);
+      continue;
+    }
+    const hit = cached(bucket, path);
+    if (hit) urls.set(path, hit);
     else toSign.push(path);
   }
   if (toSign.length === 0) return urls;
@@ -32,8 +62,13 @@ export async function resolveUrls(
     console.error("[api] could not sign storage urls", error);
     return urls;
   }
+  const expiresAt = Date.now() + SIGNED_URL_SECONDS * 1000;
+  if (signedCache.size > CACHE_LIMIT) signedCache.clear();
   for (const item of data) {
-    if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
+    if (item.path && item.signedUrl) {
+      urls.set(item.path, item.signedUrl);
+      signedCache.set(`${bucket}/${item.path}`, { url: item.signedUrl, expiresAt });
+    }
   }
   return urls;
 }

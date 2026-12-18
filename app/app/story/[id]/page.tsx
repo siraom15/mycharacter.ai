@@ -9,7 +9,8 @@ import { CoverImage } from "@/components/ui/cover-image";
 import { Loading } from "@/components/ui/loading";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, StoryDetail } from "@/interface";
-import { apiFetch, jsonBody, useApi } from "@/lib/api/client";
+import { apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
+import { useSession } from "@/components/auth/session-context";
 import { ChevronDoubleUpIcon } from "@heroicons/react/24/outline";
 import { BookmarkFilledIcon } from "@radix-ui/react-icons";
 import Link from "next/link";
@@ -19,6 +20,9 @@ import CountUp from "react-countup";
 export default function StoryPage({ params }: { params: { id: string } }) {
   const storyId = params.id;
   const { toast } = useToast();
+  const { signedIn } = useSession();
+  const signInHref = `/auth/login?next=${encodeURIComponent(`/app/story/${storyId}`)}`;
+  const refreshLists = useRefreshStoryLists();
   const { data, error, isLoading, mutate } = useApi<StoryDetail>(`/stories/${storyId}`);
   const story = data?.data;
   const [busy, setBusy] = useState<"like" | "save" | null>(null);
@@ -70,6 +74,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
         method: story.viewer.saved ? "DELETE" : "PUT",
       });
       update({ viewer: { ...story.viewer, saved: res.saved } });
+      refreshLists();
       toast({ title: res.saved ? "Saved" : "Removed from saved stories" });
     } catch (err) {
       showError("Couldn't update your saved stories", err);
@@ -85,6 +90,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
         body: jsonBody({ name, description, is_public }),
       });
       mutate({ data: updated }, false);
+      refreshLists();
       toast({ title: "Story updated" });
     } catch (err) {
       showError("Couldn't update the story", err);
@@ -117,22 +123,34 @@ export default function StoryPage({ params }: { params: { id: string } }) {
   // No data and no error yet is still loading, never an error.
   if (isLoading || (!data && !error)) return <Loading />;
 
+  // A malformed link (rejected as invalid) is, to the reader, a story that isn't there.
+  const notFound = error?.status === 404 || error?.code === "validation_error";
+
   if (error || !story) {
     return (
       <div className="mx-auto flex max-w-[1280px] flex-col items-start gap-4 px-[var(--gutter)] py-10" role="alert">
         <h1 className="text-3xl">
-          {error?.status === 404 ? "This story isn't available" : "Couldn't load this story"}
+          {notFound ? "This story isn't available" : "Couldn't load this story"}
         </h1>
         <p className="text-ink-2">
-          {error?.status === 404 ? "It may have been deleted or made private." : error?.message ?? "Please try again."}
+          {notFound
+            ? signedIn
+              ? "It may have been deleted or made private."
+              : "It may have been deleted or made private. If it's yours, sign in to see it."
+            : error?.message ?? "Please try again."}
         </p>
         <div className="flex flex-wrap gap-3">
-          {error?.status !== 404 && (
+          {notFound && !signedIn && (
+            <Button asChild>
+              <Link href={signInHref}>Sign in</Link>
+            </Button>
+          )}
+          {!notFound && (
             <Button variant="outline" onClick={() => mutate()}>
               Try again
             </Button>
           )}
-          <Button asChild>
+          <Button asChild variant={notFound && !signedIn ? "outline" : "default"}>
             <Link href="/app/all-story">Browse stories</Link>
           </Button>
         </div>
@@ -178,7 +196,14 @@ export default function StoryPage({ params }: { params: { id: string } }) {
             </div>
           </dl>
           <div className="flex flex-wrap gap-3">
-            {canEdit ? (
+            {!signedIn ? (
+              <Button asChild variant="outline">
+                <Link href={signInHref}>
+                  <ChevronDoubleUpIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  Sign in to upvote or save
+                </Link>
+              </Button>
+            ) : canEdit ? (
               <>
                 <StoryEditDialog story={story} editCallback={editStory} />
                 <StoryDeleteDialog storyId={story.id} storyName={story.name} characterCount={story.characters.length} />

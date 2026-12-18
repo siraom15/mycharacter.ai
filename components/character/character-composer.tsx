@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, GeneratedImage, Story, StoryDetail } from "@/interface";
-import { apiFetch, jsonBody, useApi } from "@/lib/api/client";
+import { apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
 import { StylePicker, UsageNote, useGenerationUsage } from "./style-picker";
 
@@ -31,6 +31,7 @@ type Field = "name" | "prompt" | "story" | "newStory";
  */
 export function CharacterComposer({ storyId, layout = "dialog", onSaved }: CharacterComposerProps) {
   const { toast } = useToast();
+  const refreshLists = useRefreshStoryLists();
   const { data: usageData, mutate: mutateUsage } = useGenerationUsage();
   const usage = usageData?.data;
   // Only the Quick Generate page needs the caller's stories.
@@ -132,6 +133,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
         body: jsonBody({ name: name.trim(), prompt, generation_id: generated.generation_id }),
       });
       onSaved?.(character, story);
+      refreshLists();
       setSaved({ story, name: character.name });
       setGenerated(null);
       setName("");
@@ -164,7 +166,8 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
     >
       {generated ? (
         <Image
-          className="h-full w-full object-cover"
+          key={generated.generation_id}
+          className="tear-in h-full w-full object-cover"
           src={generated.image_url}
           alt={name ? `Generated portrait of ${name}` : "Generated character"}
           width={512}

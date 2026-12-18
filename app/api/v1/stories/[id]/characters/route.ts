@@ -33,7 +33,6 @@ export const POST = route<Params>(async (req, { params }) => {
   const id = idParam.parse(params.id);
   const { supabase, user } = await requireUser(req);
   const input = await readJson(req, characterCreate);
-  await assertStoryOwner(supabase, id, user.id);
 
   // Row-level security only returns the caller's own generations.
   const { data: generation, error: genError } = await supabase
@@ -60,7 +59,11 @@ export const POST = route<Params>(async (req, { params }) => {
     })
     .select(CHARACTER_SELECT)
     .single();
-  if (error) throw fromSupabase(error, "Character");
+  if (error) {
+    // Row-level security refuses the insert for someone else's story; say which case it is.
+    if (error.code === "42501" || error.code === "23503") await assertStoryOwner(supabase, id, user.id);
+    throw fromSupabase(error, "Character");
+  }
   const [character] = await toCharacters(supabase, [data as CharacterRow]);
   return ok(character, { status: 201 });
 });

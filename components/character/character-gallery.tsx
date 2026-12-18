@@ -143,8 +143,8 @@ export function CharacterGallery() {
       ) : (
         <>
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
-            {characters.map((c) => (
-              <div key={c.id} className="flex flex-col gap-1">
+            {characters.map((c, i) => (
+              <div key={c.id} className="rise flex flex-col gap-1" style={{ "--i": i % PAGE > 12 ? 12 : i % PAGE } as React.CSSProperties}>
                 <CharacterDetailDialog
                   character={c}
                   story={{ id: c.story.id, name: c.story.name, owner: c.owner.username }}

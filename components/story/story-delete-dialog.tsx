@@ -16,7 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, useRefreshStoryLists } from "@/lib/api/client";
 
 interface StoryDeleteDialogProps {
   storyId: string;
@@ -28,6 +28,7 @@ interface StoryDeleteDialogProps {
 export function StoryDeleteDialog({ storyId, storyName, characterCount }: StoryDeleteDialogProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const refreshLists = useRefreshStoryLists();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
@@ -36,6 +37,7 @@ export function StoryDeleteDialog({ storyId, storyName, characterCount }: StoryD
     try {
       await apiFetch(`/stories/${storyId}`, { method: "DELETE" });
       setOpen(false);
+      refreshLists();
       toast({ title: `“${storyName}” was deleted` });
       router.push("/app/my-story");
     } catch (error) {

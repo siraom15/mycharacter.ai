@@ -62,13 +62,14 @@ export const CharacterList = ({
             <CharacterCreationDialog className="w-full" storyId={storyId} onCreated={onCharacterCreated} />
           )}
           {filteredCharacters.length > 0 ? (
-            filteredCharacters.map((character: Character) => (
+            filteredCharacters.map((character: Character, i) => (
+              <div key={character.id} className="rise" style={{ "--i": Math.min(i, 12) } as React.CSSProperties}>
               <CharacterDetailDialog
-                key={character.id}
                 character={character}
                 canEdit={showCreateCharacter}
                 onDeleted={onCharacterDeleted}
               />
+              </div>
             ))
           ) : (
             <EmptyPlaceholder

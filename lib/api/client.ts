@@ -1,6 +1,6 @@
 "use client";
 
-import useSWR, { type SWRConfiguration } from "swr";
+import useSWR, { useSWRConfig, type SWRConfiguration } from "swr";
 import type { ApiErrorBody, ApiSuccess } from "@/interface";
 
 /** Error thrown by apiFetch; `message` is safe to show to the user. */
@@ -54,4 +54,16 @@ export function useApi<T>(path: string | null, config?: SWRConfiguration) {
     revalidateOnFocus: false,
     ...config,
   });
+}
+
+/** Cached story lists: public stories, mine, saved, and the character gallery. */
+const STORY_LIST_KEY = /^\/(stories\?|me\/stories|me\/saved|characters\?)/;
+
+/**
+ * Refresh every cached story list after a story is created, edited, deleted, saved or unsaved,
+ * so lists never show a story that is gone (or miss a new one) until the next reload.
+ */
+export function useRefreshStoryLists() {
+  const { mutate } = useSWRConfig();
+  return () => mutate((key) => typeof key === "string" && STORY_LIST_KEY.test(key));
 }
