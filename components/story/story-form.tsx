@@ -6,6 +6,7 @@ import { DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 export interface StoryFormValues {
   name: string;
@@ -21,12 +22,13 @@ interface StoryFormProps {
 
 /** Name, description and visibility for a story. Enter submits; a missing name shows at the field. */
 export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
+  const { t } = useI18n();
   const id = useId();
   const [values, setValues] = useState<StoryFormValues>(initial ?? { name: "", description: "", is_public: false });
   const [nameError, setNameError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const checkName = (v: string) => (v.trim() ? null : "Give the story a name.");
+  const checkName = (v: string) => (v.trim() ? null : t("story.name.required"));
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +50,7 @@ export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
     <form onSubmit={submit} noValidate className="grid gap-6">
       <div className="grid gap-5">
         <div className="grid gap-2">
-          <Label htmlFor={`${id}-name`}>Story Name</Label>
+          <Label htmlFor={`${id}-name`}>{t("story.name")}</Label>
           <Input
             id={`${id}-name`}
             name="name"
@@ -59,7 +61,7 @@ export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
               if (nameError && !checkName(name)) setNameError(null);
             }}
             onBlur={() => values.name && setNameError(checkName(values.name))}
-            placeholder="Eg. Harry Potter, Lord of the rings, ..."
+            placeholder={t("story.name.placeholder")}
             aria-invalid={nameError ? true : undefined}
             aria-describedby={nameError ? `${id}-name-error` : undefined}
             disabled={busy}
@@ -72,7 +74,7 @@ export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
         </div>
         <div className="grid gap-2">
           <Label htmlFor={`${id}-description`}>
-            Description <span className="font-medium text-ink-soft">(optional)</span>
+            {t("story.description")} <span className="font-medium text-ink-soft">{t("common.optional")}</span>
           </Label>
           <Input
             id={`${id}-description`}
@@ -82,7 +84,7 @@ export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
               const description = e.target.value;
               setValues((v) => ({ ...v, description }));
             }}
-            placeholder="Eg. A story about wizard written by J.K. Rowling."
+            placeholder={t("story.description.placeholder")}
             disabled={busy}
           />
         </div>
@@ -93,9 +95,9 @@ export function StoryForm({ initial, submitLabel, onSubmit }: StoryFormProps) {
             onCheckedChange={(is_public) => setValues((v) => ({ ...v, is_public }))}
             disabled={busy}
           />
-          <Label htmlFor={`${id}-public`}>Public Mode</Label>
+          <Label htmlFor={`${id}-public`}>{t("story.public")}</Label>
         </div>
-        <p className="text-sm text-ink-soft">* If Public Mode is on, Everyone can see your story.</p>
+        <p className="text-sm text-ink-soft">{t("story.public.hint")}</p>
       </div>
       <DialogFooter>
         <ButtonLoading type="submit" isLoading={busy}>

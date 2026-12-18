@@ -9,6 +9,8 @@ import { Story } from "@/interface";
 import { apiFetch, useRefreshStoryLists } from "@/lib/api/client";
 import { useToast } from "@/components/ui/use-toast";
 import { CoverImage } from "../ui/cover-image";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { langOf } from "@/lib/i18n/config";
 
 interface StoryCardProps extends React.HTMLAttributes<HTMLDivElement> {
   story: Story;
@@ -20,6 +22,7 @@ interface StoryCardProps extends React.HTMLAttributes<HTMLDivElement> {
 /** A story as a cover with its title, author and views, plus upvote, save and share. */
 export function StoryCard({ story, aspectRatio = "portrait", width, height, className, ...props }: StoryCardProps) {
   const { toast } = useToast();
+  const { t, number, errorText } = useI18n();
   const refreshLists = useRefreshStoryLists();
   const href = `/app/story/${story.id}`;
   const [likes, setLikes] = useState(story.likes);
@@ -30,7 +33,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
   const canReact = !!story.viewer && !story.viewer.is_owner;
 
   const failed = (title: string, err: unknown) =>
-    toast({ variant: "destructive", title, description: err instanceof Error ? err.message : "Please try again." });
+    toast({ variant: "destructive", title, description: errorText(err) });
 
   const toggleLike = async () => {
     setBusy("like");
@@ -41,7 +44,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
       setLiked(res.liked);
       setLikes(res.likes);
     } catch (err) {
-      failed("Couldn't update your upvote", err);
+      failed(t("story.upvote.failed"), err);
     } finally {
       setBusy(null);
     }
@@ -54,7 +57,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
       setSaved(res.saved);
       refreshLists();
     } catch (err) {
-      failed("Couldn't update your saved stories", err);
+      failed(t("story.save.failed"), err);
     } finally {
       setBusy(null);
     }
@@ -68,11 +71,11 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
         return;
       }
       await navigator.clipboard.writeText(url);
-      toast({ title: "Link copied", description: story.is_public ? undefined : "This story is private, so only you can open it." });
+      toast({ title: t("story.share.copied"), description: story.is_public ? undefined : t("story.share.private") });
     } catch (err) {
       // Closing the share sheet is not an error.
       if (err instanceof DOMException && err.name === "AbortError") return;
-      failed("Couldn't share the story", err);
+      failed(t("story.share.failed"), err);
     }
   };
 
@@ -87,16 +90,16 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
         <CoverImage src={story.cover_url} alt="" width={width} height={height} aspectRatio={aspectRatio} />
       </Link>
       <div className="flex flex-col gap-1 px-1">
-        <h3 className="text-lg leading-tight">
+        <h3 className="text-lg leading-tight" lang={langOf(story.name)}>
           <Link href={href} className="hover:underline">
             {story.name}
           </Link>
         </h3>
         <p className="flex items-center gap-2 text-sm text-ink-soft">
-          <span>{story.owner.username ?? "Unknown author"}</span>
-          <span className="flex items-center gap-1 num" aria-label={`${story.views.toLocaleString()} views`}>
+          <span>{story.owner.username ?? t("common.unknownAuthor")}</span>
+          <span className="flex items-center gap-1 num" aria-label={t("story.views", { n: story.views })}>
             <EyeIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {story.views.toLocaleString()}
+            {number(story.views)}
           </span>
         </p>
       </div>
@@ -107,19 +110,19 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
               type="button"
               className="btn btn--quiet btn--sm"
               aria-pressed={liked}
-              aria-label={liked ? `Remove your upvote, ${likes} upvotes` : `Upvote, ${likes} upvotes`}
+              aria-label={t(liked ? "story.upvote.remove" : "story.upvote.add", { count: likes })}
               onClick={toggleLike}
               disabled={busy === "like"}
             >
               <ChevronDoubleUpIcon key={liked ? "on" : "off"} className={cn("h-5 w-5 shrink-0", liked && "pop text-brand-deep")} aria-hidden="true" />
-              <span className="num">{likes.toLocaleString()}</span>
+              <span className="num">{number(likes)}</span>
             </button>
             <button
               type="button"
               className="btn btn--quiet btn--sm btn--icon"
               aria-pressed={saved}
-              aria-label={saved ? "Remove from saved stories" : "Save story"}
-              title={saved ? "Saved" : "Save"}
+              aria-label={saved ? t("story.save.remove") : t("story.save.add")}
+              title={saved ? t("story.saved") : t("story.save")}
               onClick={toggleSave}
               disabled={busy === "save"}
             >
@@ -130,8 +133,8 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
         <button
           type="button"
           className="btn btn--quiet btn--sm btn--icon"
-          aria-label={`Share ${story.name}`}
-          title="Share"
+          aria-label={t("story.share.label", { name: story.name })}
+          title={t("story.share")}
           onClick={share}
         >
           <ShareIcon className="h-5 w-5" aria-hidden="true" />

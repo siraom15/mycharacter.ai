@@ -19,7 +19,7 @@
   --color-sun: oklch(94.5% 0.124 102); --color-sun-deep: oklch(86.1% 0.173 92); --color-sun-ink: oklch(42.1% 0.09 58);
   --color-kraft: oklch(60% 0.104 185); --color-sand: oklch(86.1% 0.173 92); --color-sugar: oklch(94.5% 0.124 102);
   --color-hill-1: oklch(97.3% 0.069 103); --color-hill-2: oklch(95.3% 0.05 181); --color-leaf: oklch(77.3% 0.153 163);
-  --font-display: "Chillax", ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
+  --font-display: "Chillax", var(--font-thai), ui-rounded, ui-sans-serif, sans-serif; --font-body: var(--font-display);
   --font-outlier: "Geist Mono", ui-monospace, monospace;
   --radius-card: 24px; --radius-stock: 16px; --radius-input: 14px; --radius-pill: 999px; --rule-hair: 1px;
   --shadow-card: 0 1px 2px oklch(27.7% 0.045 193 / 0.06), 0 12px 28px -14px oklch(27.7% 0.045 193 / 0.22);

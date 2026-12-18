@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { apiFetch, useRefreshStoryLists } from "@/lib/api/client";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 interface StoryDeleteDialogProps {
   storyId: string;
@@ -28,6 +29,7 @@ interface StoryDeleteDialogProps {
 export function StoryDeleteDialog({ storyId, storyName, characterCount }: StoryDeleteDialogProps) {
   const router = useRouter();
   const { toast } = useToast();
+  const { t, errorText } = useI18n();
   const refreshLists = useRefreshStoryLists();
   const [open, setOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -38,42 +40,39 @@ export function StoryDeleteDialog({ storyId, storyName, characterCount }: StoryD
       await apiFetch(`/stories/${storyId}`, { method: "DELETE" });
       setOpen(false);
       refreshLists();
-      toast({ title: `“${storyName}” was deleted` });
+      toast({ title: t("story.delete.done", { name: storyName }) });
       router.push("/app/my-story");
     } catch (error) {
       toast({
         variant: "destructive",
-        title: "Couldn't delete the story",
-        description: error instanceof Error ? error.message : "Please try again.",
+        title: t("story.delete.failed"),
+        description: errorText(error),
       });
       setDeleting(false);
     }
   };
-
-  const characters =
-    characterCount === 0 ? "" : characterCount === 1 ? " and its 1 character" : ` and its ${characterCount} characters`;
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
           <TrashIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Delete
+          {t("story.delete")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Delete “{storyName}”?</DialogTitle>
+          <DialogTitle>{t("story.delete.title", { name: storyName })}</DialogTitle>
           <DialogDescription>
-            This deletes the story{characters} for everyone. It can&apos;t be undone.
+            {characterCount === 0 ? t("story.delete.body") : t("story.delete.bodyWith", { n: characterCount })}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <Button variant="outline" onClick={() => setOpen(false)} disabled={deleting}>
-            Keep the story
+            {t("story.delete.keep")}
           </Button>
           <ButtonLoading variant="destructive" isLoading={deleting} onClick={remove}>
-            Delete story
+            {t("story.delete.submit")}
           </ButtonLoading>
         </DialogFooter>
       </DialogContent>

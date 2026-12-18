@@ -1,6 +1,7 @@
 import { cn } from "@/lib/utils";
 import { CoverImage } from "../ui/cover-image";
 import { Character } from "@/interface";
+import { clip, langOf } from "@/lib/i18n/config";
 
 /** A character: the portrait, the name, and the start of the description it was drawn from. */
 export function CharacterCard({
@@ -20,9 +21,9 @@ export function CharacterCard({
     <div className={cn("flex flex-col gap-3", className)} {...props}>
       <CoverImage src={character.cover_url} alt={character.name} width={width} height={height} aspectRatio={aspectRatio} />
       <div className="flex flex-col gap-1 px-1">
-        <h3 className="text-lg leading-tight">{character.name}</h3>
-        <p className="text-sm text-ink-soft">
-          {character.prompt.length > 100 ? `${character.prompt.slice(0, 100)}…` : character.prompt}
+        <h3 className="text-lg leading-tight" lang={langOf(character.name)}>{character.name}</h3>
+        <p className="text-sm text-ink-soft" lang={langOf(character.prompt)}>
+          {clip(character.prompt, 100)}
         </p>
       </div>
     </div>

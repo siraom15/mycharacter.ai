@@ -13,14 +13,16 @@ import {
   UserCircleIcon,
 } from "@heroicons/react/24/outline";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
+import { usePath } from "@/lib/i18n/use-path";
 
 interface SidebarProps extends React.HTMLAttributes<HTMLElement> {}
 
 function NavLink({ href, icon: Icon, children }: { href: string; icon: React.ElementType; children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePath();
   return (
     <li>
       <Link
@@ -48,40 +50,57 @@ function NavGroup({ id, title, children }: { id: string; title: string; children
   );
 }
 
+function Preferences() {
+  const { t } = useI18n();
+  return (
+    <div className="flex flex-col gap-4 px-3">
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-ink-soft">{t("lang.label")}</p>
+        <LanguageSwitch />
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="text-sm text-ink-soft">{t("theme.label")}</p>
+        <ThemeToggle />
+      </div>
+    </div>
+  );
+}
+
 function NavContent({ idPrefix }: { idPrefix: string }) {
+  const { t } = useI18n();
   return (
     <div className="flex flex-col gap-6">
-      <NavGroup id={`${idPrefix}-discover`} title="Discover">
+      <NavGroup id={`${idPrefix}-discover`} title={t("nav.discover")}>
         <NavLink href="/app/all-story" icon={BookOpenIcon}>
-          All Stories
+          {t("nav.allStories")}
         </NavLink>
         <NavLink href="/app/characters" icon={UserGroupIcon}>
-          Characters
+          {t("nav.characters")}
         </NavLink>
       </NavGroup>
-      <NavGroup id={`${idPrefix}-library`} title="Library">
+      <NavGroup id={`${idPrefix}-library`} title={t("nav.library")}>
         <NavLink href="/app/my-story" icon={ListBulletIcon}>
-          My Stories
+          {t("nav.myStories")}
         </NavLink>
         <NavLink href="/app/saved-story" icon={BookmarkIcon}>
-          Saved Stories
+          {t("nav.savedStories")}
         </NavLink>
         <NavLink href="/app/generate-character" icon={BoltIcon}>
-          Quick Generate Character
+          {t("nav.quickGenerate")}
         </NavLink>
       </NavGroup>
-      <NavGroup id={`${idPrefix}-settings`} title="Settings">
+      <NavGroup id={`${idPrefix}-settings`} title={t("nav.settings")}>
         <NavLink href="/app/profile" icon={UserCircleIcon}>
-          Profile
+          {t("nav.profile")}
         </NavLink>
         <NavLink href="/app/guide" icon={QuestionMarkCircleIcon}>
-          How it works
+          {t("nav.guide")}
         </NavLink>
         <li>
           <form action="/auth/signout" method="post">
             <button type="submit" className="btn btn--quiet btn--sm w-full justify-start">
               <ArrowLeftStartOnRectangleIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-              Signout
+              {t("nav.signOut")}
             </button>
           </form>
         </li>
@@ -92,7 +111,8 @@ function NavContent({ idPrefix }: { idPrefix: string }) {
 
 /** The app's own shell: a paper side panel on wide screens, a menu under 60rem. */
 export function Sidebar({ className, ...props }: SidebarProps) {
-  const pathname = usePathname();
+  const { t } = useI18n();
+  const pathname = usePath();
   const menuRef = useRef<HTMLDetailsElement>(null);
   // Close the phone menu once a link has taken you to a new page.
   useEffect(() => {
@@ -109,15 +129,14 @@ export function Sidebar({ className, ...props }: SidebarProps) {
         )}
         {...props}
       >
-        <Link href="/" className="wordmark px-3" aria-label="MyCharacter.AI home">
+        <Link href="/" className="wordmark px-3" aria-label={t("common.home")}>
           MyCharacter.AI
         </Link>
-        <nav aria-label="App">
+        <nav aria-label={t("nav.app")}>
           <NavContent idPrefix="side" />
         </nav>
-        <div className="mt-auto flex flex-col gap-2 px-3">
-          <p className="text-sm text-ink-soft">Theme</p>
-          <ThemeToggle />
+        <div className="mt-auto">
+          <Preferences />
         </div>
       </aside>
 
@@ -127,15 +146,12 @@ export function Sidebar({ className, ...props }: SidebarProps) {
           <span className="wordmark">MyCharacter.AI</span>
           <span className="btn btn--sm">
             <Bars3Icon className="h-5 w-5" aria-hidden="true" />
-            Menu
+            {t("nav.menu")}
           </span>
         </summary>
-        <nav aria-label="App menu" className="flex flex-col gap-6 px-[var(--gutter)] pb-6">
+        <nav aria-label={t("nav.appMenu")} className="flex flex-col gap-6 px-[var(--gutter)] pb-6">
           <NavContent idPrefix="menu" />
-          <div className="flex flex-col gap-2 px-3">
-            <p className="text-sm text-ink-soft">Theme</p>
-            <ThemeToggle />
-          </div>
+          <Preferences />
         </nav>
       </details>
     </>

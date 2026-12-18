@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/components/i18n/i18n-provider";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
 import Image from "next/image";
 import { useId, useState } from "react";
@@ -21,6 +22,7 @@ const FALLBACK = "/img/dummy.png";
 
 /** A picture on card stock: rounded, still on hover (the card around it gives the feedback). */
 export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", onUpload, className }: CoverImageProps) {
+  const { t } = useI18n();
   const inputId = useId();
   const [failed, setFailed] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -59,7 +61,7 @@ export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", 
         <div>
           <label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>
             <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-            {uploading ? "Updating image…" : "Update image"}
+            {uploading ? t("story.cover.updating") : t("story.cover.update")}
           </label>
           <input
             id={inputId}

@@ -1,9 +1,11 @@
 import Image from "next/image";
 import { StoryWaveBottom } from "./story-wave-bottom";
 import { StoryWaveTop } from "./story-wave-top";
+import { getT } from "@/lib/i18n/server";
 
 /** Public stories on a torn yellow sheet (the old yellow band), led by Catie, a character from the community. */
-export function StoryStats() {
+export function StoryStats({ lang }: { lang: string }) {
+  const t = getT(lang);
   return (
     <section aria-labelledby="public-stories-head" className="relative mt-[var(--section-gap-s)]" data-reveal>
       <StoryWaveTop />
@@ -21,18 +23,18 @@ export function StoryStats() {
               </div>
               <figcaption className="flex items-baseline justify-between gap-4 px-1 pb-1">
                 <span className="text-title font-semibold leading-tight">Catie</span>
-                <span className="text-ink-2">&ldquo;Nerd Cat&rdquo;</span>
+                <span className="text-ink-2">{t("home.catie.description")}</span>
               </figcaption>
             </div>
           </figure>
           <div className="flex flex-col gap-6 lg:order-1">
             <h2 id="public-stories-head" className="text-display-s text-sun-ink">
-              Our public stories
+              {t("home.stories.title")}
             </h2>
-            <p className="text-lead max-w-[40ch] text-sun-ink">Discover stories from our community of creators.</p>
+            <p className="text-lead max-w-[40ch] text-sun-ink">{t("home.stories.body")}</p>
             <div>
               <a href="/app/all-story" className="btn btn--ink btn--lg">
-                Explore stories
+                {t("home.stories.explore")}
               </a>
             </div>
           </div>

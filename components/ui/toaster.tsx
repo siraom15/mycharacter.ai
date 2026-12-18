@@ -9,9 +9,11 @@ import {
   ToastViewport,
 } from "@/components/ui/toast"
 import { useToast } from "@/components/ui/use-toast"
+import { useI18n } from "@/components/i18n/i18n-provider"
 
 export function Toaster() {
   const { toasts } = useToast()
+  const { t } = useI18n()
 
   return (
     <ToastProvider>
@@ -25,7 +27,7 @@ export function Toaster() {
               )}
             </div>
             {action}
-            <ToastClose />
+            <ToastClose aria-label={t("common.close")} />
           </Toast>
         )
       })}

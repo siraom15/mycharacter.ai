@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import useSWRInfinite from "swr/infinite";
 
 import { Button } from "@/components/ui/button";
@@ -12,13 +12,17 @@ import { Loading } from "@/components/ui/loading";
 import type { ApiSuccess, GalleryCharacter, StyleOption } from "@/interface";
 import { ApiClientError, apiRequest, useApi } from "@/lib/api/client";
 import { CharacterDetailDialog } from "./character-detail-dialog";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { langOf } from "@/lib/i18n/config";
+import { usePath } from "@/lib/i18n/use-path";
 
 const PAGE = 24;
 
 /** Characters from public stories, filtered by name and style; the filters live in the URL. */
 export function CharacterGallery() {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePath();
+  const { t, number, errorText, styleLabel, styleHint } = useI18n();
   const params = useSearchParams();
   const q = params.get("q") ?? "";
   const style = params.get("style") ?? "";
@@ -67,20 +71,20 @@ export function CharacterGallery() {
       <div className="flex flex-col gap-4">
         <div className="flex w-full max-w-sm items-center gap-2">
           <label htmlFor="character-gallery-search" className="visually-hidden">
-            Search characters by name
+            {t("character.search")}
           </label>
           <Input
             id="character-gallery-search"
             type="search"
-            placeholder="Character Name"
+            placeholder={t("character.name")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
         {styles.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by style">
+          <div className="flex flex-wrap gap-2" role="group" aria-label={t("character.gallery.filter")}>
             <button type="button" className="pill" aria-pressed={!style} onClick={() => setParams({ style: "" })}>
-              All styles
+              {t("character.gallery.allStyles")}
             </button>
             {styles.map((s) => (
               <button
@@ -88,26 +92,26 @@ export function CharacterGallery() {
                 type="button"
                 className="pill"
                 aria-pressed={style === s.id}
-                title={s.description}
+                title={styleHint(s.id)}
                 onClick={() => setParams({ style: style === s.id ? "" : s.id })}
               >
-                {s.label}
+                {styleLabel(s.id)}
               </button>
             ))}
           </div>
         )}
         {!isLoading && !error && (
           <p className="text-sm text-ink-soft num" aria-live="polite">
-            {total === 1 ? "1 character" : `${total.toLocaleString()} characters`}
+            {t("character.gallery.count", { n: total === 1 ? 1 : number(total) })}
           </p>
         )}
       </div>
 
       {error ? (
         <div className="paper-2 flex flex-col items-start gap-4 rounded-card p-10" role="alert">
-          <p>{error.message}</p>
+          <p>{errorText(error)}</p>
           <Button variant="outline" size="sm" onClick={() => mutate()}>
-            Try again
+            {t("common.tryAgain")}
           </Button>
         </div>
       ) : isLoading ? (
@@ -115,8 +119,8 @@ export function CharacterGallery() {
       ) : characters.length === 0 ? (
         filtered ? (
           <EmptyPlaceholder
-            title="No characters match"
-            description="Try another name or style, or clear the filters."
+            title={t("character.gallery.noMatch")}
+            description={t("character.gallery.noMatch.body")}
             action={
               <Button
                 variant="outline"
@@ -125,17 +129,17 @@ export function CharacterGallery() {
                   setParams({ q: "", style: "" });
                 }}
               >
-                Clear filters
+                {t("character.gallery.clear")}
               </Button>
             }
           />
         ) : (
           <EmptyPlaceholder
-            title="No public characters yet"
-            description="Characters show up here when their story is public. Make one of yours public to share it."
+            title={t("character.gallery.empty")}
+            description={t("character.gallery.empty.body")}
             action={
               <Link href="/app/my-story" className="btn">
-                Go to my stories
+                {t("character.gallery.myStories")}
               </Link>
             }
           />
@@ -149,7 +153,7 @@ export function CharacterGallery() {
                   character={c}
                   story={{ id: c.story.id, name: c.story.name, owner: c.owner.username }}
                 />
-                <Link href={`/app/story/${c.story.id}`} className="link px-1 text-sm">
+                <Link href={`/app/story/${c.story.id}`} className="link px-1 text-sm" lang={langOf(c.story.name)}>
                   {c.story.name}
                 </Link>
               </div>
@@ -158,7 +162,7 @@ export function CharacterGallery() {
           {hasMore && (
             <div>
               <Button variant="outline" onClick={() => setSize(size + 1)} disabled={loadingMore} aria-busy={loadingMore || undefined}>
-                {loadingMore ? "Loading…" : "Show more characters"}
+                {loadingMore ? t("character.gallery.loading") : t("character.gallery.more")}
               </Button>
             </div>
           )}

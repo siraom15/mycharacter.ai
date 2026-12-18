@@ -8,6 +8,7 @@ import { Loading } from "../ui/loading";
 import { StoryCreationDialog } from "./story-creation-dialog";
 import { StoryCard } from "./story-card";
 import { EmptyPlaceholder } from "../ui/empty-placeholder";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 interface StoryListProps {
   stories: Story[];
@@ -16,27 +17,28 @@ interface StoryListProps {
 }
 
 export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryListProps) => {
+  const { t } = useI18n();
   const [search, setSearch] = useState<string>("");
   // Filter stories by search
   const filteredStories = stories.filter((story) => story.name.toLowerCase().includes(search.toLowerCase()));
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl num">{filteredStories.length} Stories</h2>
+        <h2 className="text-2xl num">{t("story.count", { n: filteredStories.length })}</h2>
         <div className="flex w-full max-w-sm items-center gap-2">
           <label htmlFor="story-search" className="visually-hidden">
-            Search stories by name
+            {t("story.search")}
           </label>
           <Input
             id="story-search"
             type="search"
-            placeholder="Story Name"
+            placeholder={t("story.name")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
           {search && (
             <Button variant="outline" onClick={() => setSearch("")}>
-              Clear
+              {t("common.clear")}
             </Button>
           )}
         </div>
@@ -57,8 +59,8 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
           ) : (
             <EmptyPlaceholder
               className="col-span-full"
-              title={search ? "No stories match that name" : "No stories yet"}
-              description={search ? "Try another name, or clear the search." : "Start by creating a new story."}
+              title={search ? t("story.none.search") : t("story.none")}
+              description={search ? t("story.none.search.body") : t("story.none.body")}
             />
           )}
         </div>
