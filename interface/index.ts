@@ -11,6 +11,8 @@ export type Character = {
   story_id: string;
   name: string;
   prompt: string;
+  /** Personality, backstory or anything else worth remembering; not used for drawing. */
+  note: string;
   cover_url: string | null;
   /** How the image was made; null for characters created before Phase 2. */
   style: string | null;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { PencilSquareIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/ui/button";
 import { ButtonLoading } from "@/components/ui/button-loading";
@@ -27,9 +28,9 @@ import { NoPicture } from "./no-picture";
 
 interface CharacterDetailDialogProps {
   character: Character;
-  /** The story's creator may remove characters. */
+  /** The story's creator may edit and remove characters. */
   canEdit?: boolean;
-  /** Called with the character after it gets its picture. */
+  /** Called with the character after it is edited. */
   onUpdated?: (character: Character) => void;
   onDeleted?: (id: string) => void;
   /** In the gallery: the story the character belongs to, linked from the dialog. */
@@ -43,7 +44,7 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [addingPicture, setAddingPicture] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   const remove = async () => {
     setDeleting(true);
@@ -76,7 +77,7 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
         setOpen(next);
         if (!next) {
           setConfirming(false);
-          setAddingPicture(false);
+          setEditing(false);
         }
       }}
     >
@@ -94,14 +95,15 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
           <DialogTitle lang={langOf(character.name)}>{character.name}</DialogTitle>
           <DialogDescription className="visually-hidden">{t("character.detail")}</DialogDescription>
         </DialogHeader>
-        {addingPicture ? (
+        {editing ? (
           <CharacterComposer
             storyId={character.story_id}
             character={character}
+            onCancel={() => setEditing(false)}
             onSaved={(updated) => {
               onUpdated?.(updated);
-              setAddingPicture(false);
-              toast({ title: t("character.addPicture.done", { name: updated.name }) });
+              setEditing(false);
+              toast({ title: t("character.edit.done", { name: updated.name }) });
             }}
           />
         ) : (
@@ -113,11 +115,7 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
           ) : (
             <div className="flex flex-col items-start gap-3">
               <NoPicture name={character.name} />
-              {canEdit ? (
-                <Button onClick={() => setAddingPicture(true)}>{t("character.addPicture")}</Button>
-              ) : (
-                <p className="text-sm text-ink-soft">{t("character.noPicture")}</p>
-              )}
+              <p className="text-sm text-ink-soft">{t("character.noPicture")}</p>
             </div>
           )}
           <dl className="flex flex-col gap-4">
@@ -133,10 +131,10 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
                 </dd>
               </div>
             )}
-            {character.model && (
+            {character.note && (
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-ink-soft">{t("character.madeWith")}</dt>
-                <dd className="break-words text-sm">{character.model}</dd>
+                <dt className="text-sm text-ink-soft">{t("character.note")}</dt>
+                <dd className="whitespace-pre-line break-words" lang={langOf(character.note)}>{character.note}</dd>
               </div>
             )}
             {story && (
@@ -154,7 +152,7 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
           </dl>
         </div>
         )}
-        {canEdit && !addingPicture && (
+        {canEdit && !editing && (
           <DialogFooter className="items-start sm:items-center sm:justify-between">
             {confirming ? (
               <>
@@ -171,9 +169,15 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
                 </div>
               </>
             ) : (
-              <Button variant="outline" onClick={() => setConfirming(true)}>
-                {t("character.remove")}
-              </Button>
+              <>
+                <Button onClick={() => setEditing(true)}>
+                  <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+                  {t(character.cover_url ? "character.edit" : "character.edit.addPicture")}
+                </Button>
+                <Button variant="outline" onClick={() => setConfirming(true)}>
+                  {t("character.remove")}
+                </Button>
+              </>
             )}
           </DialogFooter>
         )}

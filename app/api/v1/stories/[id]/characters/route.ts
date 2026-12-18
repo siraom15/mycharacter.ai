@@ -44,6 +44,7 @@ export const POST = route<Params>(async (req, { params }) => {
       story_id: id,
       name: input.name,
       prompt: input.prompt ?? picture?.prompt ?? "",
+      ...(input.note ? { note: input.note } : {}),
       ...picture?.fields,
     })
     .select(CHARACTER_SELECT)

@@ -25,15 +25,17 @@ export const characterCreate = z.object({
   name: trimmed(120).min(1, "Give the character a name."),
   /** Defaults to the description used for the generation, or empty without one. */
   prompt: trimmed(2000).min(1).optional(),
+  note: trimmed(2000).optional(),
   /** generation_id returned by POST /api/v1/characters/generate. Leave it out to add the picture later. */
   generation_id: z.string().uuid("Generate the character image first, then save it.").optional(),
 });
 
-/** Change a character's name or description, or give one without a picture its picture. */
+/** Change a character's name, description, note or picture. */
 export const characterUpdate = z
   .object({
     name: trimmed(120).min(1, "Give the character a name."),
     prompt: trimmed(2000),
+    note: trimmed(2000),
     generation_id: z.string().uuid("Generate the character image first, then save it."),
   })
   .partial()

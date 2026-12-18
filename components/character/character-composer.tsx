@@ -6,9 +6,8 @@ import Link from "next/link";
 import { BloomLoader } from "@/components/ui/bloom-loader";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ButtonLoading } from "@/components/ui/button-loading";
-import { Input } from "@/components/ui/input";
-import { DictateButton } from "@/components/ui/dictate-button";
-import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { SpeakField } from "@/components/ui/speak-field";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, GeneratedImage, Story, StoryDetail } from "@/interface";
@@ -49,8 +48,10 @@ interface CharacterComposerProps {
   storyId?: string;
   /** "dialog" stacks everything; "page" puts the preview beside the fields on wide screens. */
   layout?: "dialog" | "page";
-  /** Give this character, saved earlier without a picture, its picture instead of adding a new one. */
+  /** Edit this character instead of adding a new one. */
   character?: Character;
+  /** Shows a Cancel button. */
+  onCancel?: () => void;
   onSaved?: (character: Character, story: { id: string; name: string }) => void;
 }
 
@@ -60,7 +61,7 @@ type Field = "name" | "prompt" | "story" | "newStory";
  * Name and describe a character, then save it to a story: with a picture (pick a style, generate,
  * regenerate until it's right) or without one for now. Used by the story page's dialog and by the Quick Generate page.
  */
-export function CharacterComposer({ storyId, layout = "dialog", character: existing, onSaved }: CharacterComposerProps) {
+export function CharacterComposer({ storyId, layout = "dialog", character: existing, onCancel, onSaved }: CharacterComposerProps) {
   const { toast } = useToast();
   const { t, rich, errorText } = useI18n();
   const refreshLists = useRefreshStoryLists();
@@ -72,17 +73,17 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
 
   const [name, setName] = React.useState(existing?.name ?? "");
   const [prompt, setPrompt] = React.useState(existing?.prompt ?? "");
-  const [style, setStyle] = React.useState<string | null>(null);
+  const [note, setNote] = React.useState(existing?.note ?? "");
+  const [style, setStyle] = React.useState<string | null>(existing?.style ?? null);
   const [targetStory, setTargetStory] = React.useState("");
   const [newStoryName, setNewStoryName] = React.useState("");
   const [generated, setGenerated] = React.useState<GeneratedImage | null>(null);
   const [errors, setErrors] = React.useState<Partial<Record<Field, string | null>>>({});
   const [generating, setGenerating] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
-  const [listening, setListening] = React.useState(false);
   const [saved, setSaved] = React.useState<{ story: { id: string; name: string }; name: string } | null>(null);
   const ids = React.useId();
-  const fieldId = (f: Field) => `${ids}-${f}`;
+  const fieldId = (f: Field | "note") => `${ids}-${f}`;
 
   // Default the picker to the first story once the list arrives.
   React.useEffect(() => {
@@ -135,7 +136,6 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
   };
 
   const save = async () => {
-    if (existing && !generated) return;
     const found: Partial<Record<Field, string | null>> = { name: check("name", name) };
     if (!storyId) {
       found.story = check("story", targetStory);
@@ -168,7 +168,9 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
           method: existing ? "PATCH" : "POST",
           body: jsonBody({
             name: name.trim(),
-            ...(description ? { prompt: description } : {}),
+            // Editing may also empty these; a new character just leaves them out.
+            ...(existing ? (description !== existing.prompt ? { prompt: description } : {}) : description ? { prompt: description } : {}),
+            ...(note.trim() !== (existing?.note ?? "") ? { note: note.trim() } : {}),
             ...(generated ? { generation_id: generated.generation_id } : {}),
           }),
         },
@@ -179,6 +181,7 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
       setGenerated(null);
       setName("");
       setPrompt("");
+      setNote("");
     } catch (error) {
       toast({
         variant: "destructive",
@@ -199,17 +202,19 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
     ) : null;
   const describedBy = (f: Field) => (errors[f] ? `${fieldId(f)}-error` : undefined);
 
+  // The new picture, else the one the character already has.
+  const picture = generated?.image_url ?? existing?.cover_url ?? null;
   const preview = (
     <div
       className="grained relative isolate aspect-square w-full overflow-hidden rounded-card bg-meadow"
       aria-live="polite"
       aria-busy={generating || undefined}
     >
-      {generated ? (
+      {picture ? (
         <FadeImage
-          key={generated.generation_id}
+          key={picture}
           className="tear-in h-full w-full object-cover"
-          src={generated.image_url}
+          src={picture}
           alt={name ? t("character.preview.altNamed", { name }) : t("character.preview.alt")}
           width={512}
           height={512}
@@ -221,7 +226,7 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
         </div>
       )}
       {/* Also covers the last picture while a new one is drawn. */}
-      {generating && <Drawing over={!!generated} />}
+      {generating && <Drawing over={!!picture} />}
     </div>
   );
 
@@ -254,83 +259,72 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
                 })}
           </p>
         )}
-        <div className="grid gap-2">
-          <Label htmlFor={fieldId("name")}>{t("character.name")}</Label>
-          <Input
-            id={fieldId("name")}
-            name="name"
-            value={name}
-            onChange={(e) => change("name", setName)(e.target.value)}
-            onBlur={blur("name", name)}
-            // Enter goes on to the description; it must not draw a picture from a name.
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              document.getElementById(fieldId("prompt"))?.focus();
-            }}
-            maxLength={120}
-            placeholder={t("character.name.placeholder")}
-            disabled={busy}
-            aria-invalid={errors.name ? true : undefined}
-            aria-describedby={describedBy("name")}
-          />
-          {fieldError("name")}
-        </div>
-        <div className="grid gap-2">
-          <div className="flex min-h-[46px] items-end justify-between gap-3">
-            <Label htmlFor={fieldId("prompt")} className="whitespace-nowrap pb-1">
-              {t("character.description")}
-            </Label>
-            <DictateButton
-              value={prompt}
-              onText={change("prompt", setPrompt)}
-              onListening={setListening}
-              maxLength={MAX_DESCRIPTION}
-              disabled={busy}
-            />
-          </div>
-          <Textarea
-            id={fieldId("prompt")}
-            name="prompt"
-            value={prompt}
-            onChange={(e) => change("prompt", setPrompt)(e.target.value)}
-            onBlur={blur("prompt", prompt)}
-            maxLength={MAX_DESCRIPTION}
-            // The microphone is writing; typing at the same time would be lost.
-            readOnly={listening}
-            lang={langOf(prompt)}
-            placeholder={t("character.description.placeholder")}
-            disabled={busy}
-            aria-invalid={errors.prompt ? true : undefined}
-            aria-describedby={describedBy("prompt") ?? `${fieldId("prompt")}-hint`}
-          />
-          <div className="flex items-start justify-between gap-4">
-            {fieldError("prompt") ?? (
-              <p id={`${fieldId("prompt")}-hint`} className="text-sm text-ink-soft" aria-live="polite">
-                {t(listening ? "dictate.listening" : "character.description.hint")}
-              </p>
-            )}
-            <span className="shrink-0 text-sm text-ink-soft num" aria-hidden="true">
-              {prompt.length}/{MAX_DESCRIPTION}
-            </span>
-          </div>
-        </div>
+        <SpeakField
+          id={fieldId("name")}
+          name="name"
+          label={t("character.name")}
+          value={name}
+          onValue={change("name", setName)}
+          onBlur={blur("name", name)}
+          // Enter goes on to the description; it must not draw a picture from a name.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            document.getElementById(fieldId("prompt"))?.focus();
+          }}
+          maxLength={120}
+          placeholder={t("character.name.placeholder")}
+          error={errors.name}
+          disabled={busy}
+        />
+        <SpeakField
+          id={fieldId("prompt")}
+          name="prompt"
+          label={t("character.description")}
+          multiline
+          value={prompt}
+          onValue={change("prompt", setPrompt)}
+          onBlur={blur("prompt", prompt)}
+          maxLength={MAX_DESCRIPTION}
+          placeholder={t("character.description.placeholder")}
+          hint={t("character.description.hint")}
+          error={errors.prompt}
+          disabled={busy}
+        />
         <StylePicker value={style} onChange={setStyle} disabled={busy} />
         <UsageNote usage={usage} isLoading={usageLoading} />
         <div className="flex flex-wrap gap-3">
           <ButtonLoading
             type="submit"
-            variant={generated ? "outline" : "default"}
+            variant={generated || existing ? "outline" : "default"}
             isLoading={generating}
             disabled={busy || usage?.remaining === 0}
           >
-            {generating ? t("character.generating") : generated ? t("character.regenerate") : t("character.generate")}
+            {t(generating ? "character.generating" : picture ? "character.regenerate" : "character.generate")}
           </ButtonLoading>
+          {existing?.cover_url && generated && (
+            <Button variant="outline" onClick={() => setGenerated(null)} disabled={busy}>
+              {t("character.keepPicture")}
+            </Button>
+          )}
         </div>
 
-        {(!existing || generated) && (
-          <fieldset className="grid gap-5 border-t border-rule pt-5" disabled={busy}>
+        <fieldset className="grid gap-5 border-t border-rule pt-5" disabled={busy}>
             <legend className="visually-hidden">{t("character.save.legend")}</legend>
+            <SpeakField
+              id={fieldId("note")}
+              name="note"
+              label={t("character.note")}
+              optional
+              multiline
+              className="field--short"
+              value={note}
+              onValue={setNote}
+              maxLength={2000}
+              placeholder={t("character.note.placeholder")}
+              hint={t("character.note.hint")}
+              disabled={busy}
+            />
             {!storyId && (
               <div className="grid gap-2">
                 <Label htmlFor={fieldId("story")}>{t("character.save.story")}</Label>
@@ -353,34 +347,43 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
                 {fieldError("story")}
                 {targetStory === NEW_STORY && (
                   <div className="grid gap-2 pt-2">
-                    <Label htmlFor={fieldId("newStory")}>{t("character.save.newStoryName")}</Label>
-                    <Input
+                    <SpeakField
                       id={fieldId("newStory")}
+                      label={t("character.save.newStoryName")}
                       value={newStoryName}
+                      onValue={change("newStory", setNewStoryName)}
+                      onBlur={blur("newStory", newStoryName)}
                       onKeyDown={(e) => {
                         // Enter here must not draw a picture.
                         if (e.key === "Enter") e.preventDefault();
                       }}
-                      onChange={(e) => change("newStory", setNewStoryName)(e.target.value)}
-                      onBlur={blur("newStory", newStoryName)}
+                      maxLength={120}
                       placeholder={t("story.name.placeholder")}
-                      aria-invalid={errors.newStory ? true : undefined}
-                      aria-describedby={describedBy("newStory")}
+                      error={errors.newStory}
+                      disabled={busy}
                     />
-                    {fieldError("newStory")}
                     <p className="text-sm text-ink-soft">{t("character.save.newStoryHint")}</p>
                   </div>
                 )}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <ButtonLoading type="button" variant={generated ? "default" : "outline"} isLoading={saving} onClick={save}>
-                {t(generated ? "character.save" : "character.save.noPicture")}
+              <ButtonLoading
+                type="button"
+                variant={generated || existing ? "default" : "outline"}
+                isLoading={saving}
+                onClick={save}
+              >
+                {t(existing ? "character.edit.save" : generated ? "character.save" : "character.save.noPicture")}
               </ButtonLoading>
-              {!generated && <p className="text-sm text-ink-soft">{t("character.save.later")}</p>}
+              {onCancel && (
+                <Button variant="outline" onClick={onCancel}>
+                  {t("common.cancel")}
+                </Button>
+              )}
+              {!generated && !existing && <p className="text-sm text-ink-soft">{t("character.save.later")}</p>}
             </div>
           </fieldset>
-        )}
       </div>
     </form>
   );

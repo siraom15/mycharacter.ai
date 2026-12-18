@@ -194,6 +194,7 @@
     min-height: 168px; padding: 14px var(--space-md); border-width: 2px; resize: vertical; field-sizing: content; max-height: 420px;
     font-size: var(--text-lg); line-height: 1.5;
   }
+  .field--short { min-height: 108px; border-width: 1px; font-size: var(--text-md); }
   .field--area:lang(th) { line-height: 1.7; }
   .field::placeholder { color: var(--color-muted); }
   .field:hover { background-color: var(--color-fringe); }
