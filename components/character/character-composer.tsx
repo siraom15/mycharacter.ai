@@ -7,7 +7,7 @@ import { BloomLoader } from "@/components/ui/bloom-loader";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ButtonLoading } from "@/components/ui/button-loading";
 import { Input } from "@/components/ui/input";
-import { ListenButton } from "@/components/ui/listen-button";
+import { DictateButton } from "@/components/ui/dictate-button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
@@ -79,6 +79,7 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
   const [errors, setErrors] = React.useState<Partial<Record<Field, string | null>>>({});
   const [generating, setGenerating] = React.useState(false);
   const [saving, setSaving] = React.useState(false);
+  const [listening, setListening] = React.useState(false);
   const [saved, setSaved] = React.useState<{ story: { id: string; name: string }; name: string } | null>(null);
   const ids = React.useId();
   const fieldId = (f: Field) => `${ids}-${f}`;
@@ -277,10 +278,16 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
         </div>
         <div className="grid gap-2">
           <div className="flex min-h-[46px] items-end justify-between gap-3">
-            <Label htmlFor={fieldId("prompt")} className="pb-1">
+            <Label htmlFor={fieldId("prompt")} className="whitespace-nowrap pb-1">
               {t("character.description")}
             </Label>
-            <ListenButton text={prompt} />
+            <DictateButton
+              value={prompt}
+              onText={change("prompt", setPrompt)}
+              onListening={setListening}
+              maxLength={MAX_DESCRIPTION}
+              disabled={busy}
+            />
           </div>
           <Textarea
             id={fieldId("prompt")}
@@ -289,6 +296,8 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
             onChange={(e) => change("prompt", setPrompt)(e.target.value)}
             onBlur={blur("prompt", prompt)}
             maxLength={MAX_DESCRIPTION}
+            // The microphone is writing; typing at the same time would be lost.
+            readOnly={listening}
             lang={langOf(prompt)}
             placeholder={t("character.description.placeholder")}
             disabled={busy}
@@ -297,8 +306,8 @@ export function CharacterComposer({ storyId, layout = "dialog", character: exist
           />
           <div className="flex items-start justify-between gap-4">
             {fieldError("prompt") ?? (
-              <p id={`${fieldId("prompt")}-hint`} className="text-sm text-ink-soft">
-                {t("character.description.hint")}
+              <p id={`${fieldId("prompt")}-hint`} className="text-sm text-ink-soft" aria-live="polite">
+                {t(listening ? "dictate.listening" : "character.description.hint")}
               </p>
             )}
             <span className="shrink-0 text-sm text-ink-soft num" aria-hidden="true">
