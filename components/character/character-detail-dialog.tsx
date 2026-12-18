@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { ButtonLoading } from "@/components/ui/button-loading";
+import { FadeImage } from "@/components/ui/fade-image";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -89,7 +89,7 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock">
             {character.cover_url ? (
-              <Image src={character.cover_url} alt={character.name} fill sizes="(min-width: 40rem) 320px, 90vw" className="object-cover" />
+              <FadeImage src={character.cover_url} alt={character.name} fill sizes="(min-width: 40rem) 320px, 90vw" className="object-cover" />
             ) : null}
           </div>
           <dl className="flex flex-col gap-4">

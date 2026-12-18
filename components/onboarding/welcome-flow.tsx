@@ -124,7 +124,7 @@ export function WelcomeFlow() {
     }
   };
 
-  if (isLoading || (!data && !error)) return <Loading />;
+  if (isLoading || (!data && !error)) return <Loading type="form-page" label={t("profile.loading")} />;
 
   return (
     <div className="relative isolate min-h-dvh overflow-x-clip">

@@ -2,8 +2,10 @@
 
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/components/i18n/i18n-provider";
+import { BloomLoader } from "./bloom-loader";
+import { FadeImage } from "./fade-image";
 import { PencilSquareIcon } from "@heroicons/react/24/outline";
-import Image from "next/image";
+import { ArrowPathIcon } from "@heroicons/react/24/outline";
 import { useId, useState } from "react";
 
 interface CoverImageProps {
@@ -48,7 +50,7 @@ export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", 
           aspectRatio === "portrait" ? "aspect-[3/4]" : "aspect-square",
         )}
       >
-        <Image
+        <FadeImage
           src={!src || failed ? FALLBACK : src}
           alt={alt}
           width={width}
@@ -56,11 +58,20 @@ export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", 
           onError={() => setFailed(true)}
           className="h-full w-full object-cover"
         />
+        {uploading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-[color-mix(in_oklab,var(--color-paper)_82%,transparent)] p-4" role="status">
+            <BloomLoader label={t("story.cover.updating")} className="flex-col text-center" />
+          </div>
+        )}
       </div>
       {onUpload && (
         <div>
           <label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>
-            <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+            {uploading ? (
+              <ArrowPathIcon className="h-5 w-5 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+            ) : (
+              <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
+            )}
             {uploading ? t("story.cover.updating") : t("story.cover.update")}
           </label>
           <input

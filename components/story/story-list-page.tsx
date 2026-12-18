@@ -34,7 +34,7 @@ export function StoryListPage({ title, description, path, showCreateStory = true
           </Button>
         </div>
       ) : (
-        <StoryList stories={data?.data ?? []} isLoading={isLoading} showCreateStory={showCreateStory && signedIn} />
+        <StoryList stories={data?.data ?? []} isLoading={isLoading || !data} showCreateStory={showCreateStory && signedIn} />
       )}
     </div>
   );

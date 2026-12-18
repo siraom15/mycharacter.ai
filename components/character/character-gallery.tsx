@@ -8,7 +8,9 @@ import useSWRInfinite from "swr/infinite";
 import { Button } from "@/components/ui/button";
 import { EmptyPlaceholder } from "@/components/ui/empty-placeholder";
 import { Input } from "@/components/ui/input";
+import { BloomLoader } from "@/components/ui/bloom-loader";
 import { Loading } from "@/components/ui/loading";
+import { PillSkeletons } from "./style-picker";
 import type { ApiSuccess, GalleryCharacter, StyleOption } from "@/interface";
 import { ApiClientError, apiRequest, useApi } from "@/lib/api/client";
 import { CharacterDetailDialog } from "./character-detail-dialog";
@@ -27,7 +29,7 @@ export function CharacterGallery() {
   const q = params.get("q") ?? "";
   const style = params.get("style") ?? "";
   const [search, setSearch] = useState(q);
-  const { data: stylesData } = useApi<StyleOption[]>("/characters/styles", { revalidateIfStale: false });
+  const { data: stylesData, error: stylesError } = useApi<StyleOption[]>("/characters/styles", { revalidateIfStale: false });
   const styles = stylesData?.data ?? [];
 
   const setParams = (next: { q?: string; style?: string }) => {
@@ -55,11 +57,13 @@ export function CharacterGallery() {
     if (style) sp.set("style", style);
     return `/characters?${sp}`;
   };
-  const { data, error, isLoading, isValidating, size, setSize, mutate } = useSWRInfinite<
+  const { data, error, isValidating, size, setSize, mutate } = useSWRInfinite<
     ApiSuccess<GalleryCharacter[]>,
     ApiClientError
   >(key, (path: string) => apiRequest<GalleryCharacter[]>(path), { revalidateOnFocus: false });
 
+  // No data and no error yet is still loading, never an empty gallery.
+  const isLoading = !data && !error;
   const characters = data?.flatMap((p) => p.data) ?? [];
   const total = data?.[0]?.meta?.total ?? 0;
   const hasMore = characters.length < total;
@@ -81,6 +85,7 @@ export function CharacterGallery() {
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
+        {styles.length === 0 && !stylesError && <PillSkeletons count={7} />}
         {styles.length > 0 && (
           <div className="flex flex-wrap gap-2" role="group" aria-label={t("character.gallery.filter")}>
             <button type="button" className="pill" aria-pressed={!style} onClick={() => setParams({ style: "" })}>
@@ -115,7 +120,7 @@ export function CharacterGallery() {
           </Button>
         </div>
       ) : isLoading ? (
-        <Loading type="card" />
+        <Loading type="cards" label={t("character.loading")} />
       ) : characters.length === 0 ? (
         filtered ? (
           <EmptyPlaceholder
@@ -160,10 +165,14 @@ export function CharacterGallery() {
             ))}
           </div>
           {hasMore && (
-            <div>
-              <Button variant="outline" onClick={() => setSize(size + 1)} disabled={loadingMore} aria-busy={loadingMore || undefined}>
-                {loadingMore ? t("character.gallery.loading") : t("character.gallery.more")}
-              </Button>
+            <div role="status" className="min-h-[60px]">
+              {loadingMore ? (
+                <BloomLoader label={t("character.loading")} />
+              ) : (
+                <Button variant="outline" onClick={() => setSize(size + 1)}>
+                  {t("character.gallery.more")}
+                </Button>
+              )}
             </div>
           )}
         </>
