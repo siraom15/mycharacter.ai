@@ -20,14 +20,14 @@ export function Band() {
     <section className="relative flex min-h-[calc(100dvh-var(--nav-height))] flex-col" aria-labelledby="hero-head">
       <div className="container grid flex-1 items-center gap-y-10 gap-x-24 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <div className="flex flex-col items-start gap-6">
-          <h1 id="hero-head" className="text-display">
+          <h1 id="hero-head" className="rise text-display" style={{ "--i": 0 } as React.CSSProperties}>
             Create your imagine character with AI technology
           </h1>
-          <p className="text-lead max-w-[46ch] text-ink-2">
+          <p className="rise text-lead max-w-[46ch] text-ink-2" style={{ "--i": 1 } as React.CSSProperties}>
             You can create your own story and share it with other people. You can explore the character that has been
             created by other people.
           </p>
-          <div className="mt-2 flex flex-wrap gap-3">
+          <div className="rise mt-2 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
             <Link href="/app/all-story" className="btn btn--primary btn--lg">
               Get Started
             </Link>
@@ -38,7 +38,7 @@ export function Band() {
         </div>
 
         {/* Marry's card on a sugar-paper mat */}
-        <figure className="relative mx-auto w-full max-w-[440px] lg:mx-0">
+        <figure className="rise relative mx-auto w-full max-w-[440px] lg:mx-0" style={{ "--i": 4 } as React.CSSProperties}>
           <div aria-hidden="true" className="sheet absolute inset-0 translate-x-4 translate-y-4">
             <div className="h-full w-full rounded-card bg-sugar [background-image:var(--grain),var(--fibre)]" />
           </div>
@@ -51,6 +51,7 @@ export function Band() {
                 className="aspect-square w-full rounded-stock"
               >
                 <Image
+                  className="tear-in"
                   key={portrait.src}
                   src={portrait.src}
                   alt={`Marry, ${portrait.label.toLowerCase()}`}

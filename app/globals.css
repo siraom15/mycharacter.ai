@@ -139,7 +139,7 @@
     color: var(--color-ink);
     background-color: var(--color-card);
     background-image: var(--grain), var(--fibre);
-    box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge);
+    box-shadow: inset 0 0 0 1px var(--color-control), 0 var(--edge) 0 0 var(--color-edge);
     cursor: pointer;
     transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
   }
@@ -191,7 +191,7 @@
     display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md);
     border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600;
     color: var(--color-ink); background-color: var(--color-card);
-    box-shadow: inset 0 0 0 1px var(--color-rule), 0 2px 0 0 var(--color-edge);
+    box-shadow: inset 0 0 0 1px var(--color-control), 0 2px 0 0 var(--color-edge);
     cursor: pointer;
     transition: translate var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
   }
@@ -207,4 +207,25 @@
   .link:hover { text-decoration-thickness: 2px; }
 
   .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; }
+}
+
+/* Outside Tailwind's layers so these never get purged (html.js is set by a script). */
+/* ---- Motion: transform and opacity only; reduced motion ends every animation at once ---- */
+@keyframes rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes tear-in { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes pop { 0% { scale: 1; } 40% { scale: 1.22; } 100% { scale: 1; } }
+@keyframes lift-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+/* A one-off entrance, staggered by --i (list items, hero parts). Runs by itself, so content never waits on JS. */
+.rise { animation: rise var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+/* A generated picture arrives like a sheet pulled down. */
+.tear-in { animation: tear-in 520ms var(--ease-out) both; }
+/* A toggled icon gives a small spring. */
+.pop { animation: pop 360ms var(--ease-spring) both; }
+
+/* Scroll reveal: the hidden start applies only once the observer is running and motion is welcome,
+   so without scripts (or with reduced motion) every section is simply visible. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 28px; }
+  html.js [data-reveal] { transition: opacity 640ms var(--ease-out), translate 640ms var(--ease-out); }
 }

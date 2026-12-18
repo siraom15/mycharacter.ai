@@ -5,7 +5,7 @@ import { StoryWaveTop } from "./story-wave-top";
 /** Public stories on a torn yellow sheet (the old yellow band), led by Catie, a character from the community. */
 export function StoryStats() {
   return (
-    <section aria-labelledby="public-stories-head" className="relative mt-[var(--section-gap-s)]">
+    <section aria-labelledby="public-stories-head" className="relative mt-[var(--section-gap-s)]" data-reveal>
       <StoryWaveTop />
       <div className="paper-sun py-[var(--section-gap-s)]">
         <div className="container grid items-center gap-y-10 gap-x-16 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
@@ -30,6 +30,11 @@ export function StoryStats() {
               Our public stories
             </h2>
             <p className="text-lead max-w-[40ch] text-sun-ink">Discover stories from our community of creators.</p>
+            <div>
+              <a href="/app/all-story" className="btn btn--ink btn--lg">
+                Explore stories
+              </a>
+            </div>
           </div>
         </div>
       </div>

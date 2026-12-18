@@ -1,4 +1,5 @@
-import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthUser as User } from "@/lib/auth/session";
 import type { Profile } from "@/interface";
 import { ApiError, fromSupabase } from "./http";
 import { resolveUrl } from "./storage";

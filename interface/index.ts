@@ -34,6 +34,8 @@ export type Story = {
 };
 
 export type ViewerState = {
+  /** False for a signed-out visitor to a public story. */
+  signed_in?: boolean;
   is_owner: boolean;
   liked: boolean;
   saved: boolean;

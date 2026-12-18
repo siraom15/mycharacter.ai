@@ -100,25 +100,31 @@ export async function listStories(
     .range(offset, offset + limit - 1);
   if (error) throw fromSupabase(error, "Stories");
   const rows = (data ?? []) as unknown as StoryRow[];
-  const stories = await toStories(supabase, rows);
-  if (userId && stories.length) await attachViewer(supabase, stories, userId);
+  // Image signing and the caller's like/save state are independent: fetch both at once.
+  const [stories, viewer] = await Promise.all([
+    toStories(supabase, rows),
+    userId && rows.length ? viewerState(supabase, rows.map((r) => r.id), userId) : null,
+  ]);
+  if (viewer && userId) {
+    for (const s of stories) {
+      s.viewer = { is_owner: s.owner.id === userId, liked: viewer.liked.has(s.id), saved: viewer.saved.has(s.id) };
+    }
+  }
   return { data: stories, meta: { total: count ?? stories.length, limit, offset } };
 }
 
-/** Add the caller's like/save/owner state to each story with two queries for the whole page. */
-async function attachViewer(supabase: SupabaseClient, stories: Story[], userId: string) {
-  const ids = stories.map((s) => s.id);
+/** The caller's likes and saves among these stories: two queries for the whole page. */
+async function viewerState(supabase: SupabaseClient, ids: string[], userId: string) {
   const [likes, saves] = await Promise.all([
     supabase.from("story_likes").select("story_id").eq("user_id", userId).in("story_id", ids),
     supabase.from("saved_stories").select("story_id").eq("user_id", userId).in("story_id", ids),
   ]);
   if (likes.error) throw fromSupabase(likes.error, "Stories");
   if (saves.error) throw fromSupabase(saves.error, "Stories");
-  const liked = new Set((likes.data ?? []).map((r) => r.story_id as string));
-  const saved = new Set((saves.data ?? []).map((r) => r.story_id as string));
-  for (const s of stories) {
-    s.viewer = { is_owner: s.owner.id === userId, liked: liked.has(s.id), saved: saved.has(s.id) };
-  }
+  return {
+    liked: new Set((likes.data ?? []).map((r) => r.story_id as string)),
+    saved: new Set((saves.data ?? []).map((r) => r.story_id as string)),
+  };
 }
 
 /** Fetch one visible story with its characters and the caller's like/save state. */
@@ -127,32 +133,32 @@ export async function getStoryDetail(
   id: string,
   userId: string | null,
 ): Promise<StoryDetail> {
-  const { data, error } = await supabase
-    .from("stories")
-    .select(`${STORY_SELECT}, characters(${CHARACTER_SELECT})`)
-    .eq("id", id)
-    .order("created_at", { referencedTable: "characters", ascending: true })
-    .single();
-  if (error) throw fromSupabase(error, "Story");
+  // The like and save lookups don't depend on the story row, so all three run at once.
+  const [storyRes, likeRes, saveRes] = await Promise.all([
+    supabase
+      .from("stories")
+      .select(`${STORY_SELECT}, characters(${CHARACTER_SELECT})`)
+      .eq("id", id)
+      .order("created_at", { referencedTable: "characters", ascending: true })
+      .single(),
+    userId
+      ? supabase.from("story_likes").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle()
+      : null,
+    userId
+      ? supabase.from("saved_stories").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle()
+      : null,
+  ]);
+  if (storyRes.error) throw fromSupabase(storyRes.error, "Story");
 
-  const row = data as unknown as StoryRow & { characters: CharacterRow[] };
+  const row = storyRes.data as unknown as StoryRow & { characters: CharacterRow[] };
   const urls = await resolveUrls(supabase, "images", [row.cover, ...row.characters.map((c) => c.cover)]);
-
-  let liked = false;
-  let saved = false;
-  if (userId) {
-    const [likeRes, saveRes] = await Promise.all([
-      supabase.from("story_likes").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle(),
-      supabase.from("saved_stories").select("story_id").eq("story_id", id).eq("user_id", userId).maybeSingle(),
-    ]);
-    liked = !!likeRes.data;
-    saved = !!saveRes.data;
-  }
+  const liked = !!likeRes?.data;
+  const saved = !!saveRes?.data;
 
   return {
     ...toStory(row, urls),
     characters: row.characters.map((c) => toCharacter(c, urls)),
-    viewer: { is_owner: userId === row.owner, liked, saved },
+    viewer: { signed_in: !!userId, is_owner: userId === row.owner, liked, saved },
   };
 }
 

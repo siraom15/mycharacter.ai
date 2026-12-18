@@ -6,7 +6,7 @@ import { BookmarkIcon, ChevronDoubleUpIcon, EyeIcon, ShareIcon } from "@heroicon
 
 import { cn } from "@/lib/utils";
 import { Story } from "@/interface";
-import { apiFetch } from "@/lib/api/client";
+import { apiFetch, useRefreshStoryLists } from "@/lib/api/client";
 import { useToast } from "@/components/ui/use-toast";
 import { CoverImage } from "../ui/cover-image";
 
@@ -20,6 +20,7 @@ interface StoryCardProps extends React.HTMLAttributes<HTMLDivElement> {
 /** A story as a cover with its title, author and views, plus upvote, save and share. */
 export function StoryCard({ story, aspectRatio = "portrait", width, height, className, ...props }: StoryCardProps) {
   const { toast } = useToast();
+  const refreshLists = useRefreshStoryLists();
   const href = `/app/story/${story.id}`;
   const [likes, setLikes] = useState(story.likes);
   const [liked, setLiked] = useState(story.viewer?.liked ?? false);
@@ -51,6 +52,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
     try {
       const res = await apiFetch<{ saved: boolean }>(`/stories/${story.id}/save`, { method: saved ? "DELETE" : "PUT" });
       setSaved(res.saved);
+      refreshLists();
     } catch (err) {
       failed("Couldn't update your saved stories", err);
     } finally {
@@ -109,7 +111,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
               onClick={toggleLike}
               disabled={busy === "like"}
             >
-              <ChevronDoubleUpIcon className={cn("h-5 w-5 shrink-0", liked && "text-brand-deep")} aria-hidden="true" />
+              <ChevronDoubleUpIcon key={liked ? "on" : "off"} className={cn("h-5 w-5 shrink-0", liked && "pop text-brand-deep")} aria-hidden="true" />
               <span className="num">{likes.toLocaleString()}</span>
             </button>
             <button
@@ -121,7 +123,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
               onClick={toggleSave}
               disabled={busy === "save"}
             >
-              <BookmarkIcon className={cn("h-5 w-5", saved && "fill-current")} aria-hidden="true" />
+              <BookmarkIcon key={saved ? "on" : "off"} className={cn("h-5 w-5", saved && "pop fill-current")} aria-hidden="true" />
             </button>
           </>
         )}

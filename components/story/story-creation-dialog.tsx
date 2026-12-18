@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { cn } from "@/lib/utils";
-import { apiFetch, jsonBody } from "@/lib/api/client";
+import { apiFetch, jsonBody, useRefreshStoryLists } from "@/lib/api/client";
 import type { StoryDetail } from "@/interface";
 import { StoryForm } from "./story-form";
 
@@ -19,6 +19,7 @@ export function StoryCreationDialog({ className, ...props }: StoryCreationDialog
   const [session, setSession] = useState(0);
   const { toast } = useToast();
   const router = useRouter();
+  const refreshLists = useRefreshStoryLists();
 
   return (
     <div
@@ -49,6 +50,7 @@ export function StoryCreationDialog({ className, ...props }: StoryCreationDialog
               try {
                 const story = await apiFetch<StoryDetail>("/stories", { method: "POST", body: jsonBody(values) });
                 setOpen(false);
+                refreshLists();
                 router.push(`/app/story/${story.id}`);
               } catch (e) {
                 toast({

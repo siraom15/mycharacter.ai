@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { StoryList } from "@/components/story/story-list";
 import { useApi } from "@/lib/api/client";
 import type { Story } from "@/interface";
+import { useSession } from "@/components/auth/session-context";
 
 interface StoryListPageProps {
   title: string;
@@ -16,6 +17,7 @@ interface StoryListPageProps {
 /** A page that lists stories from one API endpoint, with loading, empty and error states. */
 export function StoryListPage({ title, description, path, showCreateStory = true }: StoryListPageProps) {
   const { data, error, isLoading, mutate } = useApi<Story[]>(`${path}?limit=50`);
+  const { signedIn } = useSession();
 
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-[var(--gutter)] py-10">
@@ -31,7 +33,7 @@ export function StoryListPage({ title, description, path, showCreateStory = true
           </Button>
         </div>
       ) : (
-        <StoryList stories={data?.data ?? []} isLoading={isLoading} showCreateStory={showCreateStory} />
+        <StoryList stories={data?.data ?? []} isLoading={isLoading} showCreateStory={showCreateStory && signedIn} />
       )}
     </div>
   );

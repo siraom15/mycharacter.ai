@@ -6,11 +6,13 @@ import { ThemeToggle } from "@/components/theme/theme-toggle";
 
 interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   isLoggedIn: boolean;
+  /** Replaces the App button, e.g. Sign in on public pages. */
+  action?: { href: string; label: string };
   className?: string;
 }
 
 /** The slab: a torn paper bar with the wordmark and the page's one or two actions. */
-export function Navbar({ isLoggedIn, className, ...props }: NavbarProps) {
+export function Navbar({ isLoggedIn, action, className, ...props }: NavbarProps) {
   return (
     <header className={cn("sheet relative z-[var(--z-sticky-nav)]", className)} {...props}>
       <div className="paper-2 torn-bottom pb-2">
@@ -35,8 +37,8 @@ export function Navbar({ isLoggedIn, className, ...props }: NavbarProps) {
                 </Button>
               </form>
             ) : (
-              <Link href="/app/all-story" className="btn btn--ink btn--sm">
-                App
+              <Link href={action?.href ?? "/app/all-story"} className="btn btn--ink btn--sm">
+                {action?.label ?? "App"}
               </Link>
             )}
           </div>
