@@ -29,6 +29,7 @@ export const GET = route(async () =>
       "GET    /api/v1/characters?q=&style=&limit=&offset=",
       "GET    /api/v1/characters/styles",
       "POST   /api/v1/characters/generate",
+      "PATCH  /api/v1/characters/:id",
       "DELETE /api/v1/characters/:id",
     ],
   }),

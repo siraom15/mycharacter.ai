@@ -21,24 +21,30 @@ import type { Character } from "@/interface";
 import { apiFetch } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
+import { ListenButton } from "@/components/ui/listen-button";
 import { CharacterCard } from "./character-card";
+import { CharacterComposer } from "./character-composer";
+import { NoPicture } from "./no-picture";
 
 interface CharacterDetailDialogProps {
   character: Character;
   /** The story's creator may remove characters. */
   canEdit?: boolean;
+  /** Called with the character after it gets its picture. */
+  onUpdated?: (character: Character) => void;
   onDeleted?: (id: string) => void;
   /** In the gallery: the story the character belongs to, linked from the dialog. */
   story?: { id: string; name: string; owner: string | null };
 }
 
 /** A character card that opens to the full portrait, its description and how it was made. */
-export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: CharacterDetailDialogProps) {
+export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted, story }: CharacterDetailDialogProps) {
   const { toast } = useToast();
   const { t, rich, date, errorText, styleLabel } = useI18n();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [addingPicture, setAddingPicture] = useState(false);
 
   const remove = async () => {
     setDeleting(true);
@@ -69,7 +75,10 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
       open={open}
       onOpenChange={(next) => {
         setOpen(next);
-        if (!next) setConfirming(false);
+        if (!next) {
+          setConfirming(false);
+          setAddingPicture(false);
+        }
       }}
     >
       <DialogTrigger asChild>
@@ -86,16 +95,41 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
           <DialogTitle lang={langOf(character.name)}>{character.name}</DialogTitle>
           <DialogDescription className="visually-hidden">{t("character.detail")}</DialogDescription>
         </DialogHeader>
+        {addingPicture ? (
+          <CharacterComposer
+            storyId={character.story_id}
+            character={character}
+            onSaved={(updated) => {
+              onUpdated?.(updated);
+              setAddingPicture(false);
+              toast({ title: t("character.addPicture.done", { name: updated.name }) });
+            }}
+          />
+        ) : (
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <div className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock">
-            {character.cover_url ? (
+          {character.cover_url ? (
+            <div className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock">
               <FadeImage src={character.cover_url} alt={character.name} fill sizes="(min-width: 40rem) 320px, 90vw" className="object-cover" />
-            ) : null}
-          </div>
+            </div>
+          ) : (
+            <div className="flex flex-col items-start gap-3">
+              <NoPicture name={character.name} />
+              {canEdit ? (
+                <Button onClick={() => setAddingPicture(true)}>{t("character.addPicture")}</Button>
+              ) : (
+                <p className="text-sm text-ink-soft">{t("character.noPicture")}</p>
+              )}
+            </div>
+          )}
           <dl className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
               <dt className="text-sm text-ink-soft">{t("character.description")}</dt>
-              <dd lang={langOf(character.prompt)}>{character.prompt || t("character.description.none")}</dd>
+              <dd className="whitespace-pre-line" lang={langOf(character.prompt)}>{character.prompt || t("character.description.none")}</dd>
+              {character.prompt && (
+                <dd className="pt-1">
+                  <ListenButton text={character.prompt} />
+                </dd>
+              )}
             </div>
             {character.style && (
               <div className="flex flex-col gap-1">
@@ -125,7 +159,8 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
             </div>
           </dl>
         </div>
-        {canEdit && (
+        )}
+        {canEdit && !addingPicture && (
           <DialogFooter className="items-start sm:items-center sm:justify-between">
             {confirming ? (
               <>

@@ -7,6 +7,8 @@ import { BloomLoader } from "@/components/ui/bloom-loader";
 import { FadeImage } from "@/components/ui/fade-image";
 import { ButtonLoading } from "@/components/ui/button-loading";
 import { Input } from "@/components/ui/input";
+import { ListenButton } from "@/components/ui/listen-button";
+import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, GeneratedImage, Story, StoryDetail } from "@/interface";
@@ -18,6 +20,8 @@ import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
 
 const NEW_STORY = "__new__";
+/** The API's limit for a description it will draw. */
+const MAX_DESCRIPTION = 1000;
 
 /** What shows on the picture while it is drawn; says so if it takes long. */
 function Drawing({ over }: { over: boolean }) {
@@ -45,16 +49,18 @@ interface CharacterComposerProps {
   storyId?: string;
   /** "dialog" stacks everything; "page" puts the preview beside the fields on wide screens. */
   layout?: "dialog" | "page";
+  /** Give this character, saved earlier without a picture, its picture instead of adding a new one. */
+  character?: Character;
   onSaved?: (character: Character, story: { id: string; name: string }) => void;
 }
 
 type Field = "name" | "prompt" | "story" | "newStory";
 
 /**
- * Describe a character, pick a style, generate, regenerate until it's right, then save it
- * to a story. Used by the story page's dialog and by the Quick Generate page.
+ * Name and describe a character, then save it to a story: with a picture (pick a style, generate,
+ * regenerate until it's right) or without one for now. Used by the story page's dialog and by the Quick Generate page.
  */
-export function CharacterComposer({ storyId, layout = "dialog", onSaved }: CharacterComposerProps) {
+export function CharacterComposer({ storyId, layout = "dialog", character: existing, onSaved }: CharacterComposerProps) {
   const { toast } = useToast();
   const { t, rich, errorText } = useI18n();
   const refreshLists = useRefreshStoryLists();
@@ -64,8 +70,8 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
   const { data: storiesData, isLoading: storiesLoading } = useApi<Story[]>(storyId ? null : "/me/stories?limit=50");
   const stories = React.useMemo(() => storiesData?.data ?? [], [storiesData]);
 
-  const [name, setName] = React.useState("");
-  const [prompt, setPrompt] = React.useState("");
+  const [name, setName] = React.useState(existing?.name ?? "");
+  const [prompt, setPrompt] = React.useState(existing?.prompt ?? "");
   const [style, setStyle] = React.useState<string | null>(null);
   const [targetStory, setTargetStory] = React.useState("");
   const [newStoryName, setNewStoryName] = React.useState("");
@@ -128,7 +134,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
   };
 
   const save = async () => {
-    if (!generated) return;
+    if (existing && !generated) return;
     const found: Partial<Record<Field, string | null>> = { name: check("name", name) };
     if (!storyId) {
       found.story = check("story", targetStory);
@@ -154,10 +160,18 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
         const picked = stories.find((s) => s.id === targetStory);
         story = { id: targetStory, name: picked?.name ?? t("character.yourStory") };
       }
-      const character = await apiFetch<Character>(`/stories/${story.id}/characters`, {
-        method: "POST",
-        body: jsonBody({ name: name.trim(), prompt, generation_id: generated.generation_id }),
-      });
+      const description = prompt.trim();
+      const character = await apiFetch<Character>(
+        existing ? `/characters/${existing.id}` : `/stories/${story.id}/characters`,
+        {
+          method: existing ? "PATCH" : "POST",
+          body: jsonBody({
+            name: name.trim(),
+            ...(description ? { prompt: description } : {}),
+            ...(generated ? { generation_id: generated.generation_id } : {}),
+          }),
+        },
+      );
       onSaved?.(character, story);
       refreshLists();
       setSaved({ story, name: character.name });
@@ -240,23 +254,57 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
           </p>
         )}
         <div className="grid gap-2">
-          <Label htmlFor={fieldId("prompt")}>{t("character.description")}</Label>
+          <Label htmlFor={fieldId("name")}>{t("character.name")}</Label>
           <Input
+            id={fieldId("name")}
+            name="name"
+            value={name}
+            onChange={(e) => change("name", setName)(e.target.value)}
+            onBlur={blur("name", name)}
+            // Enter goes on to the description; it must not draw a picture from a name.
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              document.getElementById(fieldId("prompt"))?.focus();
+            }}
+            maxLength={120}
+            placeholder={t("character.name.placeholder")}
+            disabled={busy}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={describedBy("name")}
+          />
+          {fieldError("name")}
+        </div>
+        <div className="grid gap-2">
+          <div className="flex min-h-[46px] items-end justify-between gap-3">
+            <Label htmlFor={fieldId("prompt")} className="pb-1">
+              {t("character.description")}
+            </Label>
+            <ListenButton text={prompt} />
+          </div>
+          <Textarea
             id={fieldId("prompt")}
             name="prompt"
             value={prompt}
             onChange={(e) => change("prompt", setPrompt)(e.target.value)}
             onBlur={blur("prompt", prompt)}
+            maxLength={MAX_DESCRIPTION}
+            lang={langOf(prompt)}
             placeholder={t("character.description.placeholder")}
             disabled={busy}
             aria-invalid={errors.prompt ? true : undefined}
             aria-describedby={describedBy("prompt") ?? `${fieldId("prompt")}-hint`}
           />
-          {fieldError("prompt") ?? (
-            <p id={`${fieldId("prompt")}-hint`} className="text-sm text-ink-soft">
-              {t("character.description.hint")}
-            </p>
-          )}
+          <div className="flex items-start justify-between gap-4">
+            {fieldError("prompt") ?? (
+              <p id={`${fieldId("prompt")}-hint`} className="text-sm text-ink-soft">
+                {t("character.description.hint")}
+              </p>
+            )}
+            <span className="shrink-0 text-sm text-ink-soft num" aria-hidden="true">
+              {prompt.length}/{MAX_DESCRIPTION}
+            </span>
+          </div>
         </div>
         <StylePicker value={style} onChange={setStyle} disabled={busy} />
         <UsageNote usage={usage} isLoading={usageLoading} />
@@ -271,23 +319,9 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
           </ButtonLoading>
         </div>
 
-        {generated && (
-          <fieldset className="grid gap-5 border-t border-rule pt-5" disabled={saving}>
+        {(!existing || generated) && (
+          <fieldset className="grid gap-5 border-t border-rule pt-5" disabled={busy}>
             <legend className="visually-hidden">{t("character.save.legend")}</legend>
-            <div className="grid gap-2">
-              <Label htmlFor={fieldId("name")}>{t("character.name")}</Label>
-              <Input
-                id={fieldId("name")}
-                name="name"
-                value={name}
-                onChange={(e) => change("name", setName)(e.target.value)}
-                onBlur={blur("name", name)}
-                placeholder={t("character.name.placeholder")}
-                aria-invalid={errors.name ? true : undefined}
-                aria-describedby={describedBy("name")}
-              />
-              {fieldError("name")}
-            </div>
             {!storyId && (
               <div className="grid gap-2">
                 <Label htmlFor={fieldId("story")}>{t("character.save.story")}</Label>
@@ -314,6 +348,10 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
                     <Input
                       id={fieldId("newStory")}
                       value={newStoryName}
+                      onKeyDown={(e) => {
+                        // Enter here must not draw a picture.
+                        if (e.key === "Enter") e.preventDefault();
+                      }}
                       onChange={(e) => change("newStory", setNewStoryName)(e.target.value)}
                       onBlur={blur("newStory", newStoryName)}
                       placeholder={t("story.name.placeholder")}
@@ -326,10 +364,11 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
                 )}
               </div>
             )}
-            <div>
-              <ButtonLoading type="button" isLoading={saving} onClick={save}>
-                {t("character.save")}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <ButtonLoading type="button" variant={generated ? "default" : "outline"} isLoading={saving} onClick={save}>
+                {t(generated ? "character.save" : "character.save.noPicture")}
               </ButtonLoading>
+              {!generated && <p className="text-sm text-ink-soft">{t("character.save.later")}</p>}
             </div>
           </fieldset>
         )}
