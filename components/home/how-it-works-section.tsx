@@ -1,30 +1,24 @@
 import { STYLES } from "@/lib/image/styles";
+import { getT } from "@/lib/i18n/server";
+import type { MessageKey } from "@/lib/i18n/translate";
 
 const STEPS = [
-  {
-    title: "Start a story",
-    body: "Name the book, film or world your characters come from. Stories start private until you share them.",
-  },
-  {
-    title: "Describe a character",
-    body: "Write what they look like, pick a style and generate. Regenerate until it feels right, then save it.",
-  },
-  {
-    title: "Explore and share",
-    body: "Browse public stories and characters, upvote and save your favourites, and share a story's link.",
-  },
-];
+  { title: "home.how.1.title", body: "home.how.1.body" },
+  { title: "home.how.2.title", body: "home.how.2.body" },
+  { title: "home.how.3.title", body: "home.how.3.body" },
+] as const;
 
 /** The three steps, with the real list of styles. */
-export function HowItWorksSection() {
+export function HowItWorksSection({ lang }: { lang: string }) {
+  const t = getT(lang);
   return (
     <section aria-labelledby="how-head" className="py-[var(--section-gap-s)]" data-reveal>
       <div className="container flex flex-col gap-10">
         <div className="flex flex-col gap-3">
           <h2 id="how-head" className="text-section">
-            Three steps to your cast
+            {t("home.how.title")}
           </h2>
-          <p className="text-lead text-ink-2">From a name to a whole set of characters.</p>
+          <p className="text-lead text-ink-2">{t("home.how.body")}</p>
         </div>
         <ol className="grid gap-6 md:grid-cols-3">
           {STEPS.map((step, i) => (
@@ -36,17 +30,17 @@ export function HowItWorksSection() {
               <span className="font-display text-display-s font-semibold leading-none text-brand-deep num" aria-hidden="true">
                 {i + 1}
               </span>
-              <h3 className="text-title">{step.title}</h3>
-              <p className="text-ink-2">{step.body}</p>
+              <h3 className="text-title">{t(step.title)}</h3>
+              <p className="text-ink-2">{t(step.body)}</p>
               {i === 1 && (
-                <ul className="mt-1 flex flex-wrap gap-2" aria-label="Styles">
+                <ul className="mt-1 flex flex-wrap gap-2" aria-label={t("style.list")}>
                   {STYLES.map((s) => (
                     <li
                       key={s.id}
                       className="inline-flex min-h-[28px] items-center rounded-pill bg-paper-3 px-3 text-sm font-semibold text-ink-2"
-                      title={s.description}
+                      title={t(`style.${s.id}.hint` as MessageKey)}
                     >
-                      {s.label}
+                      {t(`style.${s.id}` as MessageKey)}
                     </li>
                   ))}
                 </ul>

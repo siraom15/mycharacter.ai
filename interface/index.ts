@@ -71,6 +71,8 @@ export type GeneratedImage = {
   model: string;
   /** null when the model doesn't take a seed (Cloudflare). */
   seed: number | null;
+  /** The English the picture was drawn from, when the description was in another language. */
+  prompt_en: string | null;
   /** Generations left in the current 24-hour window. */
   remaining: number;
 };

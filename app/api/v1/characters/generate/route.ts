@@ -4,16 +4,18 @@ import { ApiError, fromSupabase, ok, readJson, route } from "@/lib/api/http";
 import { characterGenerate } from "@/lib/api/schemas";
 import { resolveUrl, uploadToUserFolder } from "@/lib/api/storage";
 import { dailyGenerationLimit, getImageProvider, ProviderError, randomSeed } from "@/lib/image";
+import { needsEnglish, toEnglishPrompt, TranslationError } from "@/lib/image/prompt";
 import { buildPrompt, getStyle } from "@/lib/image/styles";
 import type { GeneratedImage } from "@/interface";
 
 export const maxDuration = 60;
 
 /** Leave a few seconds of the 60s budget for saving the image. */
-const PROVIDER_TIMEOUT_MS = 52_000;
+const GENERATE_TIMEOUT_MS = 52_000;
 
 /**
  * POST /api/v1/characters/generate — draw a character from a description and a style.
+ * Descriptions in Thai (or another script) are put into English for the image model first.
  * Counts toward the caller's daily limit unless it fails. Pass the returned
  * generation_id to POST /api/v1/stories/:id/characters to save the character.
  */
@@ -56,11 +58,10 @@ export const POST = route(async (req) => {
   const generationId = slot.generation_id;
 
   try {
-    const image = await provider.generate({
-      prompt: buildPrompt(input.prompt, style.id),
-      seed: seed ?? undefined,
-      signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
-    });
+    // One deadline for translating and drawing together.
+    const signal = AbortSignal.timeout(GENERATE_TIMEOUT_MS);
+    const english = await toEnglishPrompt(input.prompt);
+    const image = await provider.generate({ prompt: buildPrompt(english, style.id), seed: seed ?? undefined, signal });
     const path = await uploadToUserFolder(
       supabase,
       "images",
@@ -78,6 +79,7 @@ export const POST = route(async (req) => {
       style: style.id,
       model: provider.model,
       seed,
+      prompt_en: needsEnglish(input.prompt) ? english : null,
       remaining: slot.remaining,
     };
     return ok(result, { status: 201 });
@@ -86,6 +88,13 @@ export const POST = route(async (req) => {
     await supabase.rpc("fail_generation", { p_id: generationId });
 
     if (error instanceof ApiError) throw error;
+    if (error instanceof TranslationError) {
+      throw new ApiError(
+        502,
+        "translation_failed",
+        "We couldn't translate that description. Try again, or write it in English. This didn't use up a generation.",
+      );
+    }
     const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     if (timedOut) {
       throw new ApiError(504, "generation_timeout", "Generating took too long. Please try again.");

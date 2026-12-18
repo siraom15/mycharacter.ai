@@ -229,3 +229,14 @@
   html.js [data-reveal]:not(.is-in) { opacity: 0; translate: 0 28px; }
   html.js [data-reveal] { transition: opacity 640ms var(--ease-out), translate 640ms var(--ease-out); }
 }
+
+/* ---- Thai: vowels and tone marks stack above and below the letters, so lines need more room and
+   letters no tight spacing. Also applies to Thai text people wrote on English pages (lang="th"). ---- */
+:lang(th) { --tracking-display: 0em; --display-weight: 500; }
+[lang="en"] { --tracking-display: -0.03em; --display-weight: 600; }
+html:lang(th) body { font-weight: 400; line-height: 1.7; }
+h1:lang(th), h2:lang(th) { line-height: 1.35; }
+h3:lang(th), .leading-tight:lang(th) { line-height: 1.45; }
+/* Mitr is heavier than Chillax: one step lighter makes the two match. */
+.btn:lang(th), .pill:lang(th), .font-semibold:lang(th) { font-weight: 500; }
+.btn:lang(th), .pill:lang(th) { line-height: 1.5; }

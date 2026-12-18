@@ -5,7 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/utils/supabase/server'
 import { safeNext } from '@/lib/auth/redirect'
 
-export type SignupResult = { status: 'confirm_email' } | { status: 'error'; errorMessage: string }
+export type SignupResult = { status: 'confirm_email' } | { status: 'error'; errorCode?: string; errorMessage: string }
 
 /**
  * Create an account. With email confirmation off Supabase signs the person in at once, and we
@@ -23,7 +23,7 @@ export async function signup(formData: FormData): Promise<SignupResult | undefin
     })
 
     if (error) {
-        return { status: 'error', errorMessage: error.message }
+        return { status: 'error', errorCode: error.code, errorMessage: error.message }
     }
     if (result.session) {
         // A new account always starts with the welcome flow.

@@ -2,6 +2,7 @@
 
 import type { GenerationUsage, StyleOption } from "@/interface";
 import { useApi } from "@/lib/api/client";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 interface StylePickerProps {
   value: string | null;
@@ -11,6 +12,7 @@ interface StylePickerProps {
 
 /** Choose the art style a character is generated in. Defaults to the API's default style. */
 export function StylePicker({ value, onChange, disabled }: StylePickerProps) {
+  const { t, styleLabel, styleHint } = useI18n();
   const { data } = useApi<StyleOption[]>("/characters/styles", { revalidateIfStale: false });
   const styles = data?.data ?? [];
   const selected = value ?? (data?.meta as { default?: string } | undefined)?.default ?? null;
@@ -19,18 +21,18 @@ export function StylePicker({ value, onChange, disabled }: StylePickerProps) {
 
   return (
     <fieldset className="grid gap-3" disabled={disabled}>
-      <legend className="mb-3 text-sm font-semibold text-ink-2">Style</legend>
+      <legend className="mb-3 text-sm font-semibold text-ink-2">{t("character.style")}</legend>
       <div className="flex flex-wrap gap-2">
         {styles.map((style) => (
           <button
             key={style.id}
             type="button"
-            title={style.description}
+            title={styleHint(style.id)}
             aria-pressed={selected === style.id}
             onClick={() => onChange(style.id)}
             className="pill"
           >
-            {style.label}
+            {styleLabel(style.id)}
           </button>
         ))}
       </div>
@@ -44,20 +46,20 @@ export function useGenerationUsage() {
 }
 
 export function UsageNote({ usage }: { usage?: GenerationUsage }) {
+  const { t, time } = useI18n();
   if (!usage) return null;
   if (usage.remaining === 0) {
-    const when = usage.resets_at
-      ? new Date(usage.resets_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })
-      : null;
     return (
       <p className="text-sm text-[var(--color-error)]">
-        You&apos;ve used all {usage.limit} generations for today{when ? `. More at ${when}.` : "."}
+        {usage.resets_at
+          ? t("usage.noneUntil", { limit: usage.limit, time: time(usage.resets_at) })
+          : t("usage.none", { limit: usage.limit })}
       </p>
     );
   }
   return (
     <p className="text-sm text-ink-soft num">
-      {usage.remaining} of {usage.limit} generations left today
+      {t("usage.left", { remaining: usage.remaining, limit: usage.limit })}
     </p>
   );
 }

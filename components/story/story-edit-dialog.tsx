@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Story } from "@/interface";
 import { StoryForm } from "./story-form";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 interface StoryEditDialogProps extends React.HTMLAttributes<HTMLDivElement> {
   story: Story;
@@ -15,6 +16,7 @@ interface StoryEditDialogProps extends React.HTMLAttributes<HTMLDivElement> {
 
 /** Edit a story's name, description and visibility. */
 export function StoryEditDialog({ story, editCallback }: StoryEditDialogProps) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [session, setSession] = useState(0);
 
@@ -29,18 +31,18 @@ export function StoryEditDialog({ story, editCallback }: StoryEditDialogProps) {
       <DialogTrigger asChild>
         <Button variant="outline">
           <PencilSquareIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
-          Update
+          {t("story.edit")}
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Edit Story</DialogTitle>
-          <DialogDescription>Update your story information.</DialogDescription>
+          <DialogTitle>{t("story.edit.title")}</DialogTitle>
+          <DialogDescription>{t("story.edit.body")}</DialogDescription>
         </DialogHeader>
         <StoryForm
           key={session}
           initial={{ name: story.name, description: story.description, is_public: story.is_public }}
-          submitLabel="Update Story"
+          submitLabel={t("story.edit.submit")}
           onSubmit={async (values) => {
             await editCallback(values.name, values.description, values.is_public);
             setOpen(false);

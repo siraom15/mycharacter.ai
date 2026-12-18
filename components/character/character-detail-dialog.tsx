@@ -17,8 +17,10 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
-import type { Character, StyleOption } from "@/interface";
-import { apiFetch, useApi } from "@/lib/api/client";
+import type { Character } from "@/interface";
+import { apiFetch } from "@/lib/api/client";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { langOf } from "@/lib/i18n/config";
 import { CharacterCard } from "./character-card";
 
 interface CharacterDetailDialogProps {
@@ -33,11 +35,10 @@ interface CharacterDetailDialogProps {
 /** A character card that opens to the full portrait, its description and how it was made. */
 export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: CharacterDetailDialogProps) {
   const { toast } = useToast();
+  const { t, rich, date, errorText, styleLabel } = useI18n();
   const [open, setOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const { data: stylesData } = useApi<StyleOption[]>(open ? "/characters/styles" : null, { revalidateIfStale: false });
-  const styleLabel = stylesData?.data.find((s) => s.id === character.style)?.label ?? character.style;
 
   const remove = async () => {
     setDeleting(true);
@@ -45,17 +46,23 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
       await apiFetch(`/characters/${character.id}`, { method: "DELETE" });
       setOpen(false);
       onDeleted?.(character.id);
-      toast({ title: `${character.name} was removed from this story` });
+      toast({ title: t("character.remove.done", { name: character.name }) });
     } catch (error) {
       toast({
         variant: "destructive",
-        title: `Couldn't remove ${character.name}`,
-        description: error instanceof Error ? error.message : "Please try again.",
+        title: t("character.remove.failed", { name: character.name }),
+        description: errorText(error),
       });
     } finally {
       setDeleting(false);
     }
   };
+
+  const storyLink = story && (
+    <Link href={`/app/story/${story.id}`} className="link" lang={langOf(story.name)}>
+      {story.name}
+    </Link>
+  );
 
   return (
     <Dialog
@@ -69,15 +76,15 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
         <button
           type="button"
           className="rounded-card text-left transition-[translate] duration-short ease-snap hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
-          aria-label={`Open ${character.name}`}
+          aria-label={t("character.open", { name: character.name })}
         >
           <CharacterCard character={character} className="w-full" aspectRatio="square" width={300} height={300} />
         </button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{character.name}</DialogTitle>
-          <DialogDescription className="visually-hidden">The character&apos;s portrait and how it was made.</DialogDescription>
+          <DialogTitle lang={langOf(character.name)}>{character.name}</DialogTitle>
+          <DialogDescription className="visually-hidden">{t("character.detail")}</DialogDescription>
         </DialogHeader>
         <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           <div className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock">
@@ -87,37 +94,34 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
           </div>
           <dl className="flex flex-col gap-4">
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">Description</dt>
-              <dd>{character.prompt || "No description"}</dd>
+              <dt className="text-sm text-ink-soft">{t("character.description")}</dt>
+              <dd lang={langOf(character.prompt)}>{character.prompt || t("character.description.none")}</dd>
             </div>
-            {styleLabel && (
+            {character.style && (
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-ink-soft">Style</dt>
+                <dt className="text-sm text-ink-soft">{t("character.style")}</dt>
                 <dd>
-                  <Badge variant="secondary">{styleLabel}</Badge>
+                  <Badge variant="secondary">{styleLabel(character.style)}</Badge>
                 </dd>
               </div>
             )}
             {character.model && (
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-ink-soft">Made with</dt>
+                <dt className="text-sm text-ink-soft">{t("character.madeWith")}</dt>
                 <dd className="break-words text-sm">{character.model}</dd>
               </div>
             )}
             {story && (
               <div className="flex flex-col gap-1">
-                <dt className="text-sm text-ink-soft">Story</dt>
+                <dt className="text-sm text-ink-soft">{t("character.story")}</dt>
                 <dd>
-                  <Link href={`/app/story/${story.id}`} className="link">
-                    {story.name}
-                  </Link>
-                  {story.owner ? <span className="text-ink-soft"> by {story.owner}</span> : null}
+                  {story.owner ? rich("character.storyBy", { story: storyLink, owner: story.owner }) : storyLink}
                 </dd>
               </div>
             )}
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">Added</dt>
-              <dd className="num">{new Date(character.created_at).toLocaleDateString()}</dd>
+              <dt className="text-sm text-ink-soft">{t("character.added")}</dt>
+              <dd className="num">{date(character.created_at)}</dd>
             </div>
           </dl>
         </div>
@@ -126,20 +130,20 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
             {confirming ? (
               <>
                 <p className="text-ink-2" role="alert">
-                  Remove {character.name} from this story? This can&apos;t be undone.
+                  {t("character.remove.confirm", { name: character.name })}
                 </p>
                 <div className="flex gap-3">
                   <Button variant="outline" onClick={() => setConfirming(false)} disabled={deleting}>
-                    Keep {character.name}
+                    {t("character.remove.keep", { name: character.name })}
                   </Button>
                   <ButtonLoading variant="destructive" isLoading={deleting} onClick={remove}>
-                    Remove {character.name}
+                    {t("character.remove.submit", { name: character.name })}
                   </ButtonLoading>
                 </div>
               </>
             ) : (
               <Button variant="outline" onClick={() => setConfirming(true)}>
-                Remove from story
+                {t("character.remove")}
               </Button>
             )}
           </DialogFooter>

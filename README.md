@@ -161,6 +161,12 @@ The web app is a client of a versioned JSON API under `/api/v1`, so other client
 
 Each user can generate `GENERATION_DAILY_LIMIT` images per rolling 24 hours (default 20); failed generations don't count. `GET /api/v1/me/usage` shows what's left. Every character keeps the style, model and seed it was made with.
 
+Descriptions can be written in Thai. The image models understand English, so `lib/image/prompt.ts` first turns the description into an English prompt with SEA-LION v4 on Cloudflare Workers AI (`CLOUDFLARE_TEXT_MODEL` to change). This uses the same Cloudflare account and token, also when `IMAGE_PROVIDER=replicate`. The response's `prompt_en` holds the English that was used; the original text is what gets saved.
+
+### Languages
+
+The site is in English and Thai. Addresses are the same in both: pages live in `app/[lang]`, and the middleware picks the version from the `mc_lang` cookie (set by the language switch), or else the browser's language. All text is in `lib/i18n/en.ts` and `lib/i18n/th.ts`; the type checker reports any key missing from the Thai file. Use `getT(params.lang)` in Server Components and `useI18n()` in Client Components.
+
 ### Database
 
 Schema, row-level security and storage policies live in `supabase/migrations`. Apply them to your project with the Supabase CLI:

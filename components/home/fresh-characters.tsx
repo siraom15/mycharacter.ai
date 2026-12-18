@@ -1,22 +1,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { GalleryCharacter } from "@/interface";
+import { langOf } from "@/lib/i18n/config";
+import { getRich, getT } from "@/lib/i18n/server";
 
 /** The newest characters from public stories, read on the server. Hidden when there are none. */
-export function FreshCharacters({ characters }: { characters: GalleryCharacter[] }) {
+export function FreshCharacters({ lang, characters }: { lang: string; characters: GalleryCharacter[] }) {
   if (characters.length === 0) return null;
+  const t = getT(lang);
+  const rich = getRich(lang);
   return (
     <section aria-labelledby="fresh-head" className="py-[var(--section-gap-s)]" data-reveal>
       <div className="container flex flex-col gap-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-3">
             <h2 id="fresh-head" className="text-section">
-              Fresh from the community
+              {t("home.fresh.title")}
             </h2>
-            <p className="text-lead text-ink-2">The newest characters from public stories.</p>
+            <p className="text-lead text-ink-2">{t("home.fresh.body")}</p>
           </div>
           <Link href="/app/characters" className="btn self-start sm:self-auto">
-            Browse all characters
+            {t("home.fresh.all")}
           </Link>
         </div>
         <ul className="grid grid-cols-2 gap-6 md:grid-cols-4">
@@ -32,8 +36,8 @@ export function FreshCharacters({ characters }: { characters: GalleryCharacter[]
                   ) : null}
                 </div>
                 <span className="flex flex-col gap-0.5 px-1">
-                  <span className="text-lg font-semibold leading-tight">{c.name}</span>
-                  <span className="text-sm text-ink-soft">in {c.story.name}</span>
+                  <span className="text-lg font-semibold leading-tight" lang={langOf(c.name)}>{c.name}</span>
+                  <span className="text-sm text-ink-soft">{rich("home.fresh.in", { story: <span lang={langOf(c.story.name)}>{c.story.name}</span> })}</span>
                 </span>
               </Link>
             </li>

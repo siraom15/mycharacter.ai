@@ -4,15 +4,17 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { BandWave } from "./band-wave";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 // Marry: a character made with MyCharacter.AI, shown two ways.
 const PORTRAITS = [
-  { id: "close-up", label: "Close-up", src: "/img/demo1.png" },
-  { id: "full-figure", label: "Full figure", src: "/img/demo2.png" },
+  { id: "close-up", label: "home.marry.closeUp", src: "/img/demo1.png" },
+  { id: "full-figure", label: "home.marry.fullFigure", src: "/img/demo2.png" },
 ] as const;
 
 /** The hero: the head and its actions beside Marry's character card (the signature). */
 export function Band() {
+  const { t } = useI18n();
   const [view, setView] = useState<(typeof PORTRAITS)[number]["id"]>("close-up");
   const portrait = PORTRAITS.find((p) => p.id === view) ?? PORTRAITS[0];
 
@@ -21,18 +23,17 @@ export function Band() {
       <div className="container grid flex-1 items-center gap-y-10 gap-x-24 py-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)]">
         <div className="flex flex-col items-start gap-6">
           <h1 id="hero-head" className="rise text-display" style={{ "--i": 0 } as React.CSSProperties}>
-            Create your imagine character with AI technology
+            {t("home.hero.title")}
           </h1>
           <p className="rise text-lead max-w-[46ch] text-ink-2" style={{ "--i": 1 } as React.CSSProperties}>
-            You can create your own story and share it with other people. You can explore the character that has been
-            created by other people.
+            {t("home.hero.body")}
           </p>
           <div className="rise mt-2 flex flex-wrap gap-3" style={{ "--i": 2 } as React.CSSProperties}>
             <Link href="/app/all-story" className="btn btn--primary btn--lg">
-              Get Started
+              {t("home.hero.start")}
             </Link>
             <Link href="/app/all-story" className="btn btn--lg">
-              Explore Now
+              {t("home.hero.explore")}
             </Link>
           </div>
         </div>
@@ -54,7 +55,7 @@ export function Band() {
                   className="tear-in"
                   key={portrait.src}
                   src={portrait.src}
-                  alt={`Marry, ${portrait.label.toLowerCase()}`}
+                  alt={`Marry, ${t(portrait.label).toLowerCase()}`}
                   fill
                   priority
                   sizes="(min-width: 64rem) 400px, 90vw"
@@ -62,9 +63,9 @@ export function Band() {
               </div>
               <figcaption className="flex flex-col gap-2">
                 <span className="text-title font-semibold leading-tight">Marry</span>
-                <span className="text-ink-2">A little girl, red hood blonde hair innocent looking short girl</span>
+                <span className="text-ink-2">{t("home.marry.description")}</span>
               </figcaption>
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Show Marry as">
+              <div className="flex flex-wrap gap-2" role="group" aria-label={t("home.marry.show")}>
                 {PORTRAITS.map((p) => (
                   <button
                     key={p.id}
@@ -73,7 +74,7 @@ export function Band() {
                     aria-pressed={view === p.id}
                     onClick={() => setView(p.id)}
                   >
-                    {p.label}
+                    {t(p.label)}
                   </button>
                 ))}
               </div>

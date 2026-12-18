@@ -10,27 +10,35 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loading } from "@/components/ui/loading";
 import { useToast } from "@/components/ui/use-toast";
-import AvatarForm from "@/app/app/profile/avatar";
+import AvatarForm from "@/components/profile/avatar-form";
 import { StoryForm, type StoryFormValues } from "@/components/story/story-form";
 import type { Profile, StoryDetail } from "@/interface";
 import { ApiClientError, apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
 import { safeNext } from "@/lib/auth/redirect";
 import { HowItWorks } from "./how-it-works";
+import { useI18n } from "@/components/i18n/i18n-provider";
+import { LanguageSwitch } from "@/components/i18n/language-switch";
+import type { MessageKey } from "@/lib/i18n/translate";
 
-const STEPS = ["Your profile", "How it works", "Get started"] as const;
+const STEPS = ["welcome.step.1", "welcome.step.2", "welcome.step.3"] as const;
 const USERNAME_RE = /^[a-zA-Z0-9_.-]+$/;
 
-function checkUsername(v: string): string | null {
+function checkUsername(v: string): MessageKey | null {
   const value = v.trim();
-  if (!value) return "Choose a username. Other people see it on your stories.";
-  if (value.length < 3) return "Usernames need at least 3 characters.";
-  if (value.length > 40) return "Keep it to 40 characters or fewer.";
-  if (!USERNAME_RE.test(value)) return "Use letters, numbers, dots, dashes or underscores.";
+  if (!value) return "profile.username.required";
+  if (value.length < 3) return "profile.username.short";
+  if (value.length > 40) return "profile.username.long";
+  if (!USERNAME_RE.test(value)) return "profile.username.invalid";
   return null;
 }
 
 /** First visit: set up a profile, learn the three steps, then start a story or explore. */
 export function WelcomeFlow() {
+  const { t, rich, errorText } = useI18n();
+  const usernameMessage = (v: string) => {
+    const key = checkUsername(v);
+    return key && t(key);
+  };
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
@@ -63,15 +71,15 @@ export function WelcomeFlow() {
       setLeaving(false);
       toast({
         variant: "destructive",
-        title: "Couldn't finish setting up",
-        description: err instanceof Error ? err.message : "Please try again.",
+        title: t("welcome.finish.failed"),
+        description: errorText(err),
       });
     }
   };
 
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    const found = checkUsername(username);
+    const found = usernameMessage(username);
     setUsernameError(found);
     if (found) {
       document.getElementById("welcome-username")?.focus();
@@ -87,13 +95,13 @@ export function WelcomeFlow() {
       setStep(1);
     } catch (err) {
       if (err instanceof ApiClientError && (err.code === "username_taken" || err.code === "validation_error")) {
-        setUsernameError(err.code === "username_taken" ? err.message : "Check your username: " + err.message);
+        setUsernameError(t(err.code === "username_taken" ? "error.username_taken" : "profile.username.invalid"));
         document.getElementById("welcome-username")?.focus();
       } else {
         toast({
           variant: "destructive",
-          title: "Couldn't save your profile",
-          description: err instanceof Error ? err.message : "Please try again.",
+          title: t("profile.save.failed"),
+          description: errorText(err),
         });
       }
     } finally {
@@ -109,8 +117,8 @@ export function WelcomeFlow() {
     } catch (err) {
       toast({
         variant: "destructive",
-        title: "Couldn't create the story",
-        description: err instanceof Error ? err.message : "Please try again.",
+        title: t("story.create.failed"),
+        description: errorText(err),
       });
     }
   };
@@ -121,12 +129,15 @@ export function WelcomeFlow() {
     <div className="mx-auto flex max-w-[960px] flex-col gap-10 px-[var(--gutter)] py-10">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <span className="wordmark">MyCharacter.AI</span>
-        <Button variant="ghost" size="sm" onClick={() => finish(next)} disabled={leaving}>
-          Skip for now
-        </Button>
+        <div className="flex items-center gap-3">
+          <LanguageSwitch variant="button" />
+          <Button variant="ghost" size="sm" onClick={() => finish(next)} disabled={leaving}>
+            {t("welcome.skip")}
+          </Button>
+        </div>
       </header>
 
-      <nav aria-label="Setup steps">
+      <nav aria-label={t("welcome.steps")}>
         <ol className="flex flex-wrap gap-2">
           {STEPS.map((label, i) => (
             <li key={label}>
@@ -138,7 +149,7 @@ export function WelcomeFlow() {
                 }
                 aria-current={i === step ? "step" : undefined}
               >
-                <span className="num">{i + 1}.</span>&nbsp;{label}
+                <span className="num">{i + 1}.</span>&nbsp;{t(label)}
               </span>
             </li>
           ))}
@@ -149,18 +160,18 @@ export function WelcomeFlow() {
         <section aria-labelledby="welcome-profile-head" className="flex flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h1 id="welcome-profile-head" className="text-display-s">
-              Welcome! Let&apos;s set up your profile
+              {t("welcome.profile.title")}
             </h1>
-            <p className="text-lead text-ink-2">This is how others will see you on the site.</p>
+            <p className="text-lead text-ink-2">{t("profile.body")}</p>
           </div>
           {error ? (
-            <p role="alert">{error.message}</p>
+            <p role="alert">{errorText(error)}</p>
           ) : (
             <>
               <AvatarForm url={profile?.avatar_url ?? null} size={120} onUploaded={(p) => mutate({ data: p }, false)} />
               <form onSubmit={saveProfile} noValidate className="flex max-w-md flex-col gap-5">
                 <div className="grid gap-2">
-                  <Label htmlFor="welcome-username">Username</Label>
+                  <Label htmlFor="welcome-username">{t("profile.username")}</Label>
                   <Input
                     id="welcome-username"
                     name="username"
@@ -170,7 +181,7 @@ export function WelcomeFlow() {
                       setUsername(e.target.value);
                       if (usernameError && !checkUsername(e.target.value)) setUsernameError(null);
                     }}
-                    onBlur={() => username && setUsernameError(checkUsername(username))}
+                    onBlur={() => username && setUsernameError(usernameMessage(username))}
                     aria-invalid={usernameError ? true : undefined}
                     aria-describedby="welcome-username-note"
                   />
@@ -178,12 +189,12 @@ export function WelcomeFlow() {
                     id="welcome-username-note"
                     className={usernameError ? "text-sm text-[var(--color-error)]" : "text-sm text-ink-soft"}
                   >
-                    {usernameError ?? "Shown on your stories. Letters, numbers, dots, dashes or underscores."}
+                    {usernameError ?? t("profile.username.hint")}
                   </p>
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="welcome-fullname">
-                    Full Name <span className="font-medium text-ink-soft">(optional)</span>
+                    {t("profile.fullName")} <span className="font-medium text-ink-soft">{t("common.optional")}</span>
                   </Label>
                   <Input
                     id="welcome-fullname"
@@ -195,7 +206,7 @@ export function WelcomeFlow() {
                 </div>
                 <div>
                   <ButtonLoading type="submit" isLoading={saving}>
-                    Save and continue
+                    {t("welcome.profile.save")}
                   </ButtonLoading>
                 </div>
               </form>
@@ -208,16 +219,16 @@ export function WelcomeFlow() {
         <section aria-labelledby="welcome-how-head" className="flex flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h1 id="welcome-how-head" className="text-display-s">
-              How it works
+              {t("guide.title")}
             </h1>
-            <p className="text-lead text-ink-2">Stories hold your characters. Three steps and you&apos;re in.</p>
+            <p className="text-lead text-ink-2">{t("welcome.how.body")}</p>
           </div>
           <HowItWorks />
           <div className="flex flex-wrap gap-3">
             <Button variant="outline" onClick={() => setStep(0)}>
-              Back
+              {t("common.back")}
             </Button>
-            <Button onClick={() => setStep(2)}>Continue</Button>
+            <Button onClick={() => setStep(2)}>{t("common.continue")}</Button>
           </div>
         </section>
       )}
@@ -226,43 +237,45 @@ export function WelcomeFlow() {
         <section aria-labelledby="welcome-start-head" className="flex flex-col gap-8">
           <div className="flex flex-col gap-2">
             <h1 id="welcome-start-head" className="text-display-s">
-              Start your first story
+              {t("welcome.start.title")}
             </h1>
             <p className="text-lead text-ink-2">
-              Name a story to hold your characters, or look around first.
+              {t("welcome.start.body")}
             </p>
           </div>
           <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
             <div className="paper-stock rounded-card p-6 shadow-[var(--shadow-card)] sm:p-10">
-              <StoryForm submitLabel="Create my first story" onSubmit={createFirstStory} />
+              <StoryForm submitLabel={t("welcome.start.create")} onSubmit={createFirstStory} />
             </div>
             <div className="paper-2 flex flex-col items-start justify-center gap-4 rounded-card p-6 sm:p-10">
-              <h2 className="text-2xl">Look around first</h2>
-              <p className="text-ink-2">See what other people have made in public stories and the character gallery.</p>
+              <h2 className="text-2xl">{t("welcome.look.title")}</h2>
+              <p className="text-ink-2">{t("welcome.look.body")}</p>
               <div className="flex flex-wrap gap-3">
                 <Button variant="outline" onClick={() => finish("/app/all-story")} disabled={leaving}>
-                  Explore stories
+                  {t("welcome.look.stories")}
                 </Button>
                 <Button variant="outline" onClick={() => finish("/app/characters")} disabled={leaving}>
-                  Browse characters
+                  {t("welcome.look.characters")}
                 </Button>
               </div>
             </div>
           </div>
           <div>
             <Button variant="ghost" onClick={() => setStep(1)}>
-              Back
+              {t("common.back")}
             </Button>
           </div>
         </section>
       )}
 
       <p className="text-sm text-ink-soft">
-        You can change your profile any time in{" "}
-        <Link href="/app/profile" className="link" onClick={(e) => { e.preventDefault(); finish("/app/profile"); }}>
-          Profile
-        </Link>
-        , and find these steps again under How it works.
+        {rich("welcome.note", {
+          profile: (
+            <Link href="/app/profile" className="link" onClick={(e) => { e.preventDefault(); finish("/app/profile"); }}>
+              {t("profile.title")}
+            </Link>
+          ),
+        })}
       </p>
     </div>
   );

@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import type { Character } from "@/interface";
 import { useState } from "react";
 import { CharacterComposer } from "./character-composer";
+import { useI18n } from "@/components/i18n/i18n-provider";
 
 interface CharacterCreationDialogProp extends React.HTMLAttributes<HTMLDivElement> {
   storyId: string;
@@ -22,6 +23,7 @@ interface CharacterCreationDialogProp extends React.HTMLAttributes<HTMLDivElemen
 
 /** The "Add Character" tile on a story page; the composer opens in a dialog and saves to this story. */
 export function CharacterCreationDialog({ storyId, onCreated, className, ...props }: CharacterCreationDialogProp) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   // A fresh composer each time the dialog opens.
   const [session, setSession] = useState(0);
@@ -31,8 +33,8 @@ export function CharacterCreationDialog({ storyId, onCreated, className, ...prop
       {...props}
       className={cn("paper-2 flex min-h-[240px] flex-col items-start justify-end gap-3 rounded-card p-6", className)}
     >
-      <h3 className="text-xl">Add Character</h3>
-      <p className="text-ink-2">Create a character to this story.</p>
+      <h3 className="text-xl">{t("character.add")}</h3>
+      <p className="text-ink-2">{t("character.add.body")}</p>
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -41,12 +43,12 @@ export function CharacterCreationDialog({ storyId, onCreated, className, ...prop
         }}
       >
         <DialogTrigger asChild>
-          <Button size="sm">Create Character</Button>
+          <Button size="sm">{t("character.add.open")}</Button>
         </DialogTrigger>
         <DialogContent className="max-w-xl">
           <DialogHeader>
-            <DialogTitle>Add Character</DialogTitle>
-            <DialogDescription>Describe your character, pick a style, then generate and save.</DialogDescription>
+            <DialogTitle>{t("character.add")}</DialogTitle>
+            <DialogDescription>{t("character.add.dialog")}</DialogDescription>
           </DialogHeader>
           <CharacterComposer
             key={session}
