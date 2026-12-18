@@ -243,12 +243,12 @@ export const en = {
   "character.add": "Add Character",
   "character.add.body": "Create a character to this story.",
   "character.add.open": "Create Character",
-  "character.add.dialog": "Describe your character, pick a style, then generate and save.",
+  "character.add.dialog": "Give your character a name. Draw the picture now, or add it later.",
   "character.generate.title": "Generate Character",
   "character.generate.body": "Generate a new character, then save it to one of your stories or a new one.",
   "character.description": "Description",
-  "character.description.placeholder": "Eg. A young wizard with round glasses and a lightning scar",
-  "character.description.hint": "Write in English or Thai.",
+  "character.description.placeholder": "Eg. A young wizard with round glasses and a lightning scar, messy black hair, a long dark robe and a kind smile",
+  "character.description.hint": "Write in English or Thai. More detail gives a closer picture.",
   "character.description.required": "Describe what the character looks like.",
   "character.description.none": "No description",
   "character.generate": "Generate Character",
@@ -262,6 +262,8 @@ export const en = {
   "character.preview.altNamed": "Generated portrait of {name}",
   "character.promptUsed": "Drawn from this English description:",
   "character.save": "Save character",
+  "character.save.noPicture": "Save without a picture",
+  "character.save.later": "You can save now and add the picture later.",
   "character.save.legend": "Save the character",
   "character.save.story": "Save to story",
   "character.save.storyRequired": "Choose a story.",
@@ -274,6 +276,9 @@ export const en = {
   "character.saved.here": "{name} was added to this story. Make another, or open the story.",
   "character.saved.to": "{name} was added to {story}. Make another, or open the story.",
   "character.yourStory": "your story",
+  "character.noPicture": "No picture yet",
+  "character.addPicture": "Add a picture",
+  "character.addPicture.done": "{name} has a picture now",
   "character.open": "Open {name}",
   "character.detail": "The character's portrait and how it was made.",
   "character.style": "Style",
@@ -287,6 +292,14 @@ export const en = {
   "character.remove.submit": "Remove {name}",
   "character.remove.done": "{name} was removed from this story",
   "character.remove.failed": "Couldn't remove {name}",
+
+  // Read aloud
+  "listen.play": "Listen",
+  "listen.stop": "Stop",
+  "listen.noThai": "This device has no Thai voice",
+  "listen.noEnglish": "This device has no English voice",
+  "listen.noVoice.body": "Add one in your device's speech or language settings, or try another browser.",
+  "listen.failed": "Couldn't read that aloud",
 
   // Styles
   "style.storybook": "Storybook",
@@ -319,7 +332,7 @@ export const en = {
   "guide.2.title": "Describe a character",
   "guide.2.body":
     "Write what they look like, pick a style, then generate. Regenerate until it feels right and save it to your story.",
-  "guide.2.limit": "You get {limit} generations a day. Ones that fail don't count.",
+  "guide.2.limit": "You get {limit} generations a day.",
   "guide.3.title": "Explore and share",
   "guide.3.body":
     "Browse public stories and the character gallery, upvote and save the ones you like, and share a story's link with friends.",

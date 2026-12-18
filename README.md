@@ -161,6 +161,8 @@ The web app is a client of a versioned JSON API under `/api/v1`, so other client
 
 Each user can generate `GENERATION_DAILY_LIMIT` images per rolling 24 hours (default 20); failed generations don't count. `GET /api/v1/me/usage` shows what's left. Every character keeps the style, model and seed it was made with.
 
+A character can also be saved with only a name (`POST /api/v1/stories/:id/characters` without `generation_id`) and given its picture later with `PATCH /api/v1/characters/:id`. Characters without a picture stay out of the public gallery.
+
 Descriptions can be written in Thai. The image models understand English, so `lib/image/prompt.ts` first turns the description into an English prompt with SEA-LION v4 on Cloudflare Workers AI (`CLOUDFLARE_TEXT_MODEL` to change). This uses the same Cloudflare account and token, also when `IMAGE_PROVIDER=replicate`. The response's `prompt_en` holds the English that was used; the original text is what gets saved.
 
 ### Languages

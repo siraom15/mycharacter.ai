@@ -190,6 +190,11 @@
     background-color: var(--color-card); color: var(--color-ink); font-size: var(--text-md);
     transition: background-color var(--dur-micro) var(--ease-snap);
   }
+  .field--area {
+    min-height: 168px; padding: 14px var(--space-md); border-width: 2px; resize: vertical; field-sizing: content; max-height: 420px;
+    font-size: var(--text-lg); line-height: 1.5;
+  }
+  .field--area:lang(th) { line-height: 1.7; }
   .field::placeholder { color: var(--color-muted); }
   .field:hover { background-color: var(--color-fringe); }
   .dark .field:hover { background-color: var(--color-paper-3); }

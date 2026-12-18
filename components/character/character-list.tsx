@@ -16,6 +16,7 @@ interface CharacterListProps extends React.HTMLAttributes<HTMLDivElement> {
   isLoading: boolean;
   showCreateCharacter?: boolean;
   onCharacterCreated?: (character: Character) => void;
+  onCharacterUpdated?: (character: Character) => void;
   onCharacterDeleted?: (id: string) => void;
 }
 
@@ -25,6 +26,7 @@ export const CharacterList = ({
   isLoading,
   showCreateCharacter,
   onCharacterCreated,
+  onCharacterUpdated,
   onCharacterDeleted,
 }: CharacterListProps) => {
   const { t } = useI18n();
@@ -69,6 +71,7 @@ export const CharacterList = ({
               <CharacterDetailDialog
                 character={character}
                 canEdit={showCreateCharacter}
+                onUpdated={onCharacterUpdated}
                 onDeleted={onCharacterDeleted}
               />
               </div>

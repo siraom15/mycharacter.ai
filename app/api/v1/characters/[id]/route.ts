@@ -1,7 +1,40 @@
 import { requireUser } from "@/lib/api/auth";
-import { ApiError, fromSupabase, noContent, notFound, route } from "@/lib/api/http";
-import { idParam } from "@/lib/api/schemas";
+import { pictureFields } from "@/lib/api/generations";
+import { ApiError, fromSupabase, noContent, notFound, ok, readJson, route } from "@/lib/api/http";
+import { characterUpdate, idParam } from "@/lib/api/schemas";
+import { CHARACTER_SELECT, toCharacters, type CharacterRow } from "@/lib/api/stories";
 import { forgetSignedUrl, isOwnPath } from "@/lib/api/storage";
+
+/**
+ * PATCH /api/v1/characters/:id — change the name or description (story owner only), or send a
+ * generation_id to give a character that has no picture its first one.
+ */
+export const PATCH = route<{ id: string }>(async (req, { params }) => {
+  const id = idParam.parse(params.id);
+  const { supabase, user } = await requireUser(req);
+  const { generation_id, ...changes } = await readJson(req, characterUpdate);
+
+  const { data: character, error: readError } = await supabase
+    .from("characters")
+    .select("id, stories!inner(owner)")
+    .eq("id", id)
+    .maybeSingle();
+  if (readError) throw fromSupabase(readError, "Character");
+  if (!character) throw notFound("Character");
+  if ((character.stories as unknown as { owner: string }).owner !== user.id) {
+    throw new ApiError(403, "forbidden", "Only the story's creator can change its characters.");
+  }
+
+  const picture = generation_id ? await pictureFields(supabase, generation_id) : null;
+  let query = supabase.from("characters").update({ ...changes, ...picture?.fields }).eq("id", id);
+  // Checked in the update itself, so two requests can't both set a picture and orphan one.
+  if (picture) query = query.is("cover", null);
+  const { data, error } = await query.select(CHARACTER_SELECT).maybeSingle();
+  if (error) throw fromSupabase(error, "Character");
+  if (!data) throw new ApiError(409, "conflict", "This character already has a picture.");
+  const [updated] = await toCharacters(supabase, [data as CharacterRow]);
+  return ok(updated);
+});
 
 /**
  * DELETE /api/v1/characters/:id — remove a character from its story (story owner only).

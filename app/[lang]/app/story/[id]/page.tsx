@@ -120,6 +120,10 @@ export default function StoryPage({ params }: { params: { id: string } }) {
     if (story) update({ characters: [...story.characters, character] });
   };
 
+  const updateCharacter = (character: Character) => {
+    if (story) update({ characters: story.characters.map((c) => (c.id === character.id ? character : c)) });
+  };
+
   const removeCharacter = (id: string) => {
     if (story) update({ characters: story.characters.filter((c) => c.id !== id) });
   };
@@ -259,6 +263,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
           isLoading={false}
           showCreateCharacter={canEdit}
           onCharacterCreated={addCharacter}
+          onCharacterUpdated={updateCharacter}
           onCharacterDeleted={removeCharacter}
         />
       </section>

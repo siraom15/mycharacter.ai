@@ -24,7 +24,9 @@ export async function listPublicCharacters(
     .select(`${CHARACTER_SELECT}, stories!inner(id, name, is_public, profiles!stories_owner_fkey(username))`, {
       count: "exact",
     })
-    .eq("stories.is_public", true);
+    .eq("stories.is_public", true)
+    // The gallery is for looking: characters still waiting for a picture stay out of it.
+    .not("cover", "is", null);
   if (style) query = query.eq("style", style);
   if (q) query = query.ilike("name", `%${q.replace(/[%_\\]/g, "\\$&")}%`);
 

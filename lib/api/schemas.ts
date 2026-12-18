@@ -23,11 +23,21 @@ export const storyUpdate = storyCreate
 
 export const characterCreate = z.object({
   name: trimmed(120).min(1, "Give the character a name."),
-  /** Defaults to the description used for the generation. */
+  /** Defaults to the description used for the generation, or empty without one. */
   prompt: trimmed(2000).min(1).optional(),
-  /** generation_id returned by POST /api/v1/characters/generate. */
-  generation_id: z.string().uuid("Generate the character image first, then save it."),
+  /** generation_id returned by POST /api/v1/characters/generate. Leave it out to add the picture later. */
+  generation_id: z.string().uuid("Generate the character image first, then save it.").optional(),
 });
+
+/** Change a character's name or description, or give one without a picture its picture. */
+export const characterUpdate = z
+  .object({
+    name: trimmed(120).min(1, "Give the character a name."),
+    prompt: trimmed(2000),
+    generation_id: z.string().uuid("Generate the character image first, then save it."),
+  })
+  .partial()
+  .refine((v) => Object.keys(v).length > 0, { message: "Send at least one field to change." });
 
 export const characterGenerate = z.object({
   /** The user's description of the character; the style template is added on the server. */
