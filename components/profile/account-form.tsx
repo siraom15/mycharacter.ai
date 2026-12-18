@@ -58,7 +58,7 @@ export default function AccountForm() {
   if (isLoading || (!data && !error)) return <Loading />;
   if (error || !profile) {
     return (
-      <div className="paper-2 flex flex-col items-start gap-4 rounded-card p-10" role="alert">
+      <div className="card flex flex-col items-start gap-4 rounded-card p-10" role="alert">
         <p>{error ? errorText(error) : t("profile.load.failed")}</p>
         <Button size="sm" variant="outline" onClick={() => mutate()}>
           {t("common.tryAgain")}
@@ -68,7 +68,7 @@ export default function AccountForm() {
   }
 
   return (
-    <>
+    <div className="card max-w-3xl p-6 sm:p-10">
       <AvatarForm url={profile.avatar_url} size={150} onUploaded={(p) => mutate({ data: p }, false)} />
       <Separator className="my-10" />
       <div className="flex max-w-md flex-col gap-6">
@@ -100,6 +100,6 @@ export default function AccountForm() {
           </ButtonLoading>
         </div>
       </div>
-    </>
+    </div>
   );
 }

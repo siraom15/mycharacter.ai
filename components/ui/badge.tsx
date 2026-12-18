@@ -5,15 +5,15 @@ import { cn } from "@/lib/utils";
 
 // A label on card stock: the body face a step smaller, sentence case, untracked.
 const badgeVariants = cva(
-  "inline-flex items-center rounded-pill px-3 min-h-[28px] text-sm font-semibold",
+  "inline-flex items-center rounded-pill px-3 min-h-[30px] text-sm font-semibold",
   {
     variants: {
       variant: {
         default: "bg-brand text-brand-ink",
         secondary: "bg-paper-3 text-ink-2",
         destructive: "bg-destructive text-destructive-foreground",
-        outline: "text-ink shadow-[inset_0_0_0_1px_var(--color-rule)]",
-        mint: "bg-mint text-ink",
+        outline: "bg-stock text-ink",
+        mint: "bg-mint text-brand-ink",
       },
     },
     defaultVariants: {

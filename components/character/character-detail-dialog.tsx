@@ -75,7 +75,7 @@ export function CharacterDetailDialog({ character, canEdit, onDeleted, story }: 
       <DialogTrigger asChild>
         <button
           type="button"
-          className="rounded-card text-left transition-[translate] duration-short ease-snap hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
+          className="h-full w-full rounded-card text-left transition-[translate] duration-short ease-snap hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--color-focus)]"
           aria-label={t("character.open", { name: character.name })}
         >
           <CharacterCard character={character} className="w-full" aspectRatio="square" width={300} height={300} />

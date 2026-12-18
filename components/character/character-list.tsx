@@ -59,7 +59,7 @@ export const CharacterList = ({
       {isLoading ? (
         <Loading type="card" />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-6">
           {!search && showCreateCharacter && (
             <CharacterCreationDialog className="w-full" storyId={storyId} onCreated={onCharacterCreated} />
           )}

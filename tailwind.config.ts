@@ -24,9 +24,10 @@ const config = {
         mint: { DEFAULT: token("color-mint"), deep: token("color-mint-deep") },
         stock: token("color-card"),
         edge: token("color-edge"),
-        kraft: token("color-kraft"),
+        tan: token("color-tan"),
+        meadow: token("color-meadow"),
+        night: token("color-night"),
         sugar: token("color-sugar"),
-        sun: { DEFAULT: token("color-sun"), deep: token("color-sun-deep"), ink: token("color-sun-ink") },
         // shadcn names, mapped in globals.css
         border: token("border"),
         input: token("input"),

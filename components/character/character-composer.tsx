@@ -11,6 +11,7 @@ import { useToast } from "@/components/ui/use-toast";
 import type { Character, GeneratedImage, Story, StoryDetail } from "@/interface";
 import { apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
 import { cn } from "@/lib/utils";
+import { Garden } from "@/components/paper/garden";
 import { StylePicker, UsageNote, useGenerationUsage } from "./style-picker";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
@@ -163,7 +164,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
 
   const preview = (
     <div
-      className="paper-2 relative aspect-square w-full overflow-hidden rounded-stock"
+      className="grained relative isolate aspect-square w-full overflow-hidden rounded-card bg-meadow"
       aria-live="polite"
       aria-busy={generating || undefined}
     >
@@ -177,7 +178,8 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
           height={512}
         />
       ) : (
-        <div className="flex h-full w-full items-center justify-center p-6 text-center text-ink-soft">
+        <div className="flex h-full w-full items-center justify-center p-6 pb-24 text-center text-xl font-semibold leading-tight text-ink">
+          <Garden variant="low" sparse seed={12} className="-z-10 h-[22%]" />
           {generating ? (
             <span className="motion-safe:animate-pulse">{t("character.drawing")}</span>
           ) : (
@@ -204,7 +206,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
       </div>
       <div className="grid gap-5">
         {saved && (
-          <p className="rounded-stock bg-[color-mix(in_oklab,var(--color-mint)_35%,transparent)] p-4" role="status">
+          <p className="rounded-stock bg-meadow p-4" role="status">
             {storyId
               ? t("character.saved.here", { name: saved.name })
               : rich("character.saved.to", {

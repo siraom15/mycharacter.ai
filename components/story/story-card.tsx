@@ -80,17 +80,17 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
   };
 
   return (
-    <div className={cn("flex flex-col gap-3", className)} {...props}>
+    <div className={cn("card flex flex-col gap-3 p-3", className)} {...props}>
       <Link
         href={href}
         tabIndex={-1}
         aria-hidden="true"
-        className="rounded-card transition-[translate] duration-short ease-snap hover:-translate-y-0.5"
+        className="rounded-stock transition-[translate] duration-short ease-snap hover:-translate-y-0.5"
       >
         <CoverImage src={story.cover_url} alt="" width={width} height={height} aspectRatio={aspectRatio} />
       </Link>
       <div className="flex flex-col gap-1 px-1">
-        <h3 className="text-lg leading-tight" lang={langOf(story.name)}>
+        <h3 className="text-xl leading-tight" lang={langOf(story.name)}>
           <Link href={href} className="hover:underline">
             {story.name}
           </Link>
@@ -114,7 +114,7 @@ export function StoryCard({ story, aspectRatio = "portrait", width, height, clas
               onClick={toggleLike}
               disabled={busy === "like"}
             >
-              <ChevronDoubleUpIcon key={liked ? "on" : "off"} className={cn("h-5 w-5 shrink-0", liked && "pop text-brand-deep")} aria-hidden="true" />
+              <ChevronDoubleUpIcon key={liked ? "on" : "off"} className={cn("h-5 w-5 shrink-0", liked && "pop text-mint-deep")} aria-hidden="true" />
               <span className="num">{number(likes)}</span>
             </button>
             <button

@@ -10,6 +10,7 @@ import { Loading } from "@/components/ui/loading";
 import { useToast } from "@/components/ui/use-toast";
 import type { Character, StoryDetail } from "@/interface";
 import { apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
+import { Garden } from "@/components/paper/garden";
 import { useSession } from "@/components/auth/session-context";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
@@ -164,35 +165,36 @@ export default function StoryPage({ params }: { params: { id: string } }) {
   const canEdit = story.viewer.is_owner;
 
   return (
-    <div className="mx-auto flex max-w-[1280px] flex-col gap-16 px-[var(--gutter)] py-10">
-      <header className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-14 px-[var(--gutter)] py-10">
+      <header className="grained relative isolate grid items-center gap-10 overflow-hidden rounded-[32px] bg-sugar p-6 pb-32 sm:p-10 sm:pb-32 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <Garden variant="low" seed={story.name.length + 3} className="-z-10 h-[76px]" />
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-3">
             <h1 className="text-display-s" lang={langOf(story.name)}>{story.name}</h1>
             {story.description && <p className="text-lead max-w-[56ch] text-ink-2" lang={langOf(story.description)}>{story.description}</p>}
           </div>
-          <dl className="grid grid-cols-2 gap-x-8 gap-y-4 border-t border-rule pt-6 sm:grid-cols-4">
+          <dl className="grid max-w-md grid-cols-2 gap-x-8 gap-y-5 border-t border-[color-mix(in_oklab,var(--color-ink)_25%,transparent)] pt-6">
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">{t("story.creator")}</dt>
+              <dt className="text-sm text-ink-2">{t("story.creator")}</dt>
               <dd className="flex items-center gap-2 font-semibold">
                 {story.owner.username ?? t("common.unknownAuthor")}
                 {canEdit && <Badge>{t("story.you")}</Badge>}
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">{t("story.status")}</dt>
+              <dt className="text-sm text-ink-2">{t("story.status")}</dt>
               <dd>
-                <Badge variant={story.is_public ? "mint" : "secondary"}>{story.is_public ? t("story.status.public") : t("story.status.private")}</Badge>
+                <Badge variant={story.is_public ? "mint" : "outline"}>{story.is_public ? t("story.status.public") : t("story.status.private")}</Badge>
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">{t("story.upvotes")}</dt>
+              <dt className="text-sm text-ink-2">{t("story.upvotes")}</dt>
               <dd className="text-2xl font-semibold num">
                 <CountUp end={story.likes} preserveValue />
               </dd>
             </div>
             <div className="flex flex-col gap-1">
-              <dt className="text-sm text-ink-soft">{t("story.viewsLabel")}</dt>
+              <dt className="text-sm text-ink-2">{t("story.viewsLabel")}</dt>
               <dd className="text-2xl font-semibold num">
                 <CountUp end={story.views} preserveValue />
               </dd>
@@ -235,15 +237,20 @@ export default function StoryPage({ params }: { params: { id: string } }) {
             )}
           </div>
         </div>
-        <CoverImage
-          src={story.cover_url}
-          alt={story.name}
-          width={480}
-          height={480}
-          aspectRatio="square"
-          onUpload={canEdit ? uploadCover : undefined}
-          className="w-full max-w-[420px] lg:justify-self-end"
-        />
+        <div className="sheet w-full max-w-[420px] rotate-1 lg:justify-self-end">
+          <div className="curl paper-stock rounded-card p-4">
+            <CoverImage
+              src={story.cover_url}
+              alt={story.name}
+              width={480}
+              height={480}
+              aspectRatio="square"
+              onUpload={canEdit ? uploadCover : undefined}
+              className="w-full"
+            />
+            {!canEdit && <div className="h-10" />}
+          </div>
+        </div>
       </header>
       <section aria-label={t("character.label")}>
         <CharacterList

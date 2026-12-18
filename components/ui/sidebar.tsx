@@ -124,7 +124,7 @@ export function Sidebar({ className, ...props }: SidebarProps) {
       {/* Wide screens: the side panel */}
       <aside
         className={cn(
-          "paper-2 sticky top-0 hidden h-dvh flex-col gap-8 overflow-y-auto border-r border-rule px-4 py-6 lg:flex",
+          "paper-stock sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto border-r border-rule px-4 py-6 lg:flex",
           className,
         )}
         {...props}
@@ -141,7 +141,7 @@ export function Sidebar({ className, ...props }: SidebarProps) {
       </aside>
 
       {/* Narrow screens: a top bar with the same links behind a menu */}
-      <details ref={menuRef} className="group paper-2 sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule lg:hidden">
+      <details ref={menuRef} className="group paper-stock sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule lg:hidden">
         <summary className="flex h-[var(--nav-height)] cursor-pointer list-none items-center justify-between px-[var(--gutter)] [&::-webkit-details-marker]:hidden">
           <span className="wordmark">MyCharacter.AI</span>
           <span className="btn btn--sm">

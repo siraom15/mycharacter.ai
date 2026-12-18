@@ -1,5 +1,5 @@
-/* Hallmark · shape: Split Studio (/), app screen (/app/*) · genre: playful · theme: Hum materials in the MyCharacter.AI palette (teal, yellow, coral; by request) · redesign: full
- * hero: Counter (/), Settled (/auth/login, /auth/signup) · nav: slab · footer: mast · imagery: the product's own output (Marry, Catie) · signature: Marry's character card on torn paper, her two portraits behind a pill switch
+/* Hallmark · shape: Split Studio (/), app screen (/app/*) · genre: playful · theme: Hum (by request) · redesign: full
+ * hero: Counter (/), Settled (/auth/login, /auth/signup) · nav: slab · footer: mast · imagery: the product's own output (Marry, Catie) · signature: Marry drawn word by word, four description tiles that uncover her portrait
  * job: join · axes: light/rounded-sans/chromatic-teal · posture: full-palette · contrast: pass · fold: pass · draw: 5ae7bc · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the copy is the owner's and stays; the argument is carried by Marry's card, one character shown two ways */
 /* Hallmark · reworded "200" and "3,999" and "842" to nothing, the counters are removed · 46a names invented figures; the database holds none of them */
@@ -63,7 +63,7 @@
     font-synthesis: none;
     caret-color: var(--color-accent-2);
   }
-  ::selection { background: color-mix(in oklab, var(--color-sun-deep) 55%, transparent); color: var(--color-ink); }
+  ::selection { background: color-mix(in oklab, var(--color-accent) 55%, transparent); color: var(--color-ink); }
   :focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
   h1, h2, h3 {
@@ -107,106 +107,117 @@
   .container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 
   /* Paper fills: grain and fibre over a colour */
+  .grained { background-image: var(--grain), var(--fibre); }
   .paper-stock { background-color: var(--color-card); background-image: var(--grain), var(--fibre); }
   .paper-2 { background-color: var(--color-paper-2); background-image: var(--grain), var(--fibre); }
-  .paper-ink { background-color: var(--color-ink); background-image: var(--grain); color: var(--color-paper); }
-  .paper-sun { background-color: var(--color-sun); background-image: var(--grain), var(--fibre); color: var(--color-sun-ink); }
+  .on-night { color: var(--color-night-ink); }
+  .on-night .text-ink-2 { color: var(--color-night-muted); }
+  .on-pear { color: var(--color-accent-ink); }
+  .on-pear .text-ink-2 { color: var(--color-accent-ink); }
 
   /* A cut sheet: light from the top left, shadows fall down and right */
   .sheet { filter: var(--shadow-paper); }
   .torn-bottom { clip-path: var(--torn-bottom); }
   .torn-top { clip-path: var(--torn-top); }
+  /* A card with its bottom right corner folded back. Wrap it in .sheet for the shadow. */
+  .curl { --fold: 46px; position: relative; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%); }
+  .curl::after {
+    content: ""; position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold);
+    background: var(--color-edge); clip-path: polygon(0 0, 100% 0, 0 100%); border-top-left-radius: 10px;
+  }
+  /* A card that sits on the page: stock, a hairline, a solid edge below */
+  .card {
+    border-radius: var(--radius-card); background-color: var(--color-card); background-image: var(--grain), var(--fibre);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 4px 0 0 var(--color-edge), var(--shadow-card);
+  }
 
   /* Card-stock controls: a solid edge below that rises on hover and presses on active */
   .btn {
-    --edge: 4px;
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--space-xs);
-    min-height: 44px;
-    padding: 0 var(--space-lg);
-    margin-bottom: var(--edge);
-    border: 0;
-    border-radius: var(--radius-stock);
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: var(--text-md);
-    line-height: 1;
-    white-space: nowrap;
-    text-decoration: none;
-    color: var(--color-ink);
-    background-color: var(--color-card);
-    background-image: var(--grain), var(--fibre);
-    box-shadow: inset 0 0 0 1px var(--color-control), 0 var(--edge) 0 0 var(--color-edge);
+    --edge: 5px; --edge-c: var(--color-edge);
+    position: relative; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    min-height: 54px; padding: 0 var(--space-lg); margin-bottom: 5px;
+    border: 0; border-radius: var(--radius-stock);
+    font-family: var(--font-display); font-weight: 600; font-size: var(--text-md); line-height: 1; white-space: nowrap; text-decoration: none;
+    color: var(--color-ink); background-color: var(--color-card); background-image: var(--grain), var(--fibre);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--edge-c), 2px calc(var(--edge) + 4px) 10px -4px oklch(20% 0.014 255 / 0.28);
     cursor: pointer;
     transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
   }
-  .btn:hover { --edge: 6px; translate: 0 -2px; }
-  .btn:active { --edge: 1px; translate: 0 3px; }
-  .btn:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; translate: none; --edge: 4px; }
+  .btn:hover { --edge: 7px; translate: 0 -2px; }
+  .btn:active { --edge: 1px; translate: 0 4px; }
+  .btn:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; translate: none; --edge: 5px; }
   .btn[aria-busy="true"] { cursor: progress; }
-  .btn--primary {
-    color: var(--color-accent-ink);
-    background-color: var(--color-accent);
-    box-shadow: 0 var(--edge) 0 0 var(--color-accent-deep), 2px calc(var(--edge) + 4px) 10px -3px color-mix(in oklab, var(--color-ink) 32%, transparent);
-    transition-timing-function: var(--ease-spring);
-  }
-  .btn--ink { color: var(--color-paper); background-color: var(--color-ink); box-shadow: 0 var(--edge) 0 0 var(--color-ink-2); }
-  .btn--danger { color: var(--color-paper); background-color: var(--color-error); box-shadow: 0 var(--edge) 0 0 color-mix(in oklab, var(--color-error) 70%, var(--color-ink)); }
+  .btn--primary { --edge-c: var(--color-accent-deep); color: var(--color-accent-ink); background-color: var(--color-accent); transition-timing-function: var(--ease-spring); }
+  .btn--ink, .btn[aria-pressed="true"]:not(.btn--quiet) { --edge-c: var(--color-ink-2); color: var(--color-paper); background-color: var(--color-ink); background-image: none; }
+  .btn--danger { --edge-c: color-mix(in oklab, var(--color-error) 70%, var(--color-ink)); color: var(--color-paper); background-color: var(--color-error); }
+  .btn--tab { background-color: var(--color-paper-3); font-weight: 500; }
   .btn--quiet { --edge: 0px; margin-bottom: 0; background-color: transparent; background-image: none; box-shadow: none; }
-  .btn--quiet:hover { background-color: var(--color-paper-3); translate: none; }
-  .btn--quiet:active { background-color: var(--color-rule); translate: none; }
+  .btn--quiet:hover { --edge: 0px; background-color: var(--color-paper-3); translate: none; }
+  .btn--quiet:active { --edge: 0px; background-color: var(--color-rule); translate: none; }
   .btn--quiet[aria-current="page"] { background-color: var(--color-ink); color: var(--color-paper); }
   .btn--link { --edge: 0px; margin-bottom: 0; min-height: 0; padding: 0; background: none; box-shadow: none; color: var(--color-accent-2); text-decoration: underline; text-underline-offset: 0.18em; }
-  .btn--link:hover, .btn--link:active { translate: none; text-decoration-thickness: 2px; }
-  .btn--sm { --edge: 3px; min-height: 36px; padding: 0 var(--space-md); font-size: var(--text-sm); }
-  .btn--sm::after { content: ""; position: absolute; inset: -4px; }
-  .btn--sm:hover { --edge: 4px; }
-  .btn--lg { min-height: 52px; padding: 0 var(--space-xl); font-size: var(--text-lg); }
+  .btn--link:hover, .btn--link:active { --edge: 0px; translate: none; text-decoration-thickness: 2px; }
+  .btn--sm { --edge: 4px; margin-bottom: 4px; min-height: 42px; padding: 0 var(--space-md); font-size: var(--text-sm); border-radius: 12px; }
+  .btn--sm.btn--quiet { --edge: 0px; margin-bottom: 0; }
+  .btn--sm::after { content: ""; position: absolute; inset: -2px; }
+  .btn--sm:hover { --edge: 5px; }
+  .btn--lg { min-height: 60px; padding: 0 30px; font-size: var(--text-lg); }
   .btn--icon { padding: 0; aspect-ratio: 1; }
+
+  /* A word on card stock. Pressed, it pops into its own accent. */
+  .tile {
+    --c: var(--color-accent); --c-deep: var(--color-accent-deep); --c-ink: var(--color-accent-ink); --edge: 5px;
+    display: inline-flex; align-items: center; min-height: 52px; padding: 0.25em 0.6em; margin-bottom: 5px; border: 0; border-radius: 14px;
+    font-family: var(--font-display); font-weight: 600; font-size: clamp(1.25rem, 1.4vw + 0.75rem, 2rem); line-height: 1.2; letter-spacing: -0.02em;
+    color: var(--color-ink); background-color: var(--color-card); background-image: var(--grain), var(--fibre);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 var(--edge) 0 0 var(--color-edge);
+    transition: translate var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap), background-color var(--dur-short) var(--ease-snap);
+  }
+  button.tile { cursor: pointer; }
+  button.tile:hover { --edge: 7px; translate: 0 -2px; }
+  button.tile:active { --edge: 1px; translate: 0 4px; }
+  .tile:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .tile--coral { --c: var(--color-accent-3); --c-deep: var(--color-accent-3-deep); }
+  .tile--mint { --c: var(--color-mint); --c-deep: oklch(56% 0.13 152); }
+  .tile--blue { --c: oklch(50% 0.17 250); --c-deep: oklch(38% 0.14 250); --c-ink: oklch(98.8% 0.007 95); }
+  .tile[aria-pressed="true"], .tile--on { color: var(--c-ink); background-color: var(--c); box-shadow: 0 var(--edge) 0 0 var(--c-deep); }
 
   /* Inputs: a constant 1px border, the blue ring as an outline */
   .field {
-    width: 100%;
-    min-height: 44px;
-    padding: 0 var(--space-md);
-    border: 1px solid var(--color-muted);
-    border-radius: var(--radius-input);
-    background-color: var(--color-card);
-    color: var(--color-ink);
-    font-size: var(--text-md);
+    width: 100%; min-height: 52px; padding: 0 var(--space-md);
+    border: 1px solid var(--color-muted); border-radius: var(--radius-input);
+    background-color: var(--color-card); color: var(--color-ink); font-size: var(--text-md);
     transition: background-color var(--dur-micro) var(--ease-snap);
   }
   .field::placeholder { color: var(--color-muted); }
   .field:hover { background-color: var(--color-fringe); }
-  .field:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -1px; }
+  .dark .field:hover { background-color: var(--color-paper-3); }
+  .field:focus-visible { outline: 3px solid var(--color-focus); outline-offset: -1px; }
   .field:disabled { opacity: 0.55; cursor: not-allowed; }
   .field[aria-invalid="true"] { border-color: var(--color-error); }
 
-  /* A chosen pill is ink with paper type */
+  /* A choice on card stock; the chosen one is ink with paper type */
   .pill {
-    display: inline-flex; align-items: center; min-height: 36px; padding: 0 var(--space-md);
-    border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 600;
-    color: var(--color-ink); background-color: var(--color-card);
-    box-shadow: inset 0 0 0 1px var(--color-control), 0 2px 0 0 var(--color-edge);
+    display: inline-flex; align-items: center; min-height: 42px; padding: 0 var(--space-md); margin-bottom: 3px;
+    border-radius: 12px; font-size: var(--text-sm); font-weight: 600;
+    color: var(--color-ink); background-color: var(--color-paper-2); background-image: var(--grain);
+    box-shadow: inset 0 0 0 1px var(--color-rule), 0 3px 0 0 var(--color-edge);
     cursor: pointer;
     transition: translate var(--dur-micro) var(--ease-snap), background-color var(--dur-micro) var(--ease-snap);
   }
   .pill:hover { translate: 0 -1px; }
-  .pill:active { translate: 0 1px; }
-  .pill:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+  .pill:active { translate: 0 2px; }
+  .pill:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
   .pill:disabled { opacity: 0.55; cursor: not-allowed; translate: none; }
-  .pill[aria-pressed="true"], .pill[aria-selected="true"], .pill[aria-checked="true"] { color: var(--color-paper); background-color: var(--color-ink); box-shadow: 0 2px 0 0 var(--color-ink-2); }
+  .pill[aria-pressed="true"], .pill[aria-selected="true"], .pill[aria-checked="true"] { color: var(--color-paper); background-color: var(--color-ink); background-image: none; box-shadow: 0 3px 0 0 var(--color-ink-2); }
 
   /* Emphasis is a pear highlighter band behind the words, never inside a head */
-  mark { background: color-mix(in oklab, var(--color-sun-deep) 60%, transparent); color: inherit; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding-inline: 0.1em; border-radius: 4px; }
+  mark { background: var(--color-accent); color: var(--color-accent-ink); box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 0.04em 0.18em; border-radius: 5px; }
   .link { color: var(--color-accent-2); text-decoration: underline; text-underline-offset: 0.18em; }
   .link:hover { text-decoration-thickness: 2px; }
 
-  .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: var(--text-lg); color: var(--color-ink); text-decoration: none; }
+  .wordmark { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: var(--text-xl); color: var(--color-ink); text-decoration: none; }
 }
 
 /* Outside Tailwind's layers so these never get purged (html.js is set by a script). */
@@ -220,6 +231,9 @@
 .rise { animation: rise var(--dur-long) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
 /* A generated picture arrives like a sheet pulled down. */
 .tear-in { animation: tear-in 520ms var(--ease-out) both; }
+/* Flowers come up out of the ground on load; the hill in front hides the start. */
+@keyframes grow { from { translate: 0 60%; } to { translate: 0 0; } }
+.plant { animation: grow 900ms var(--ease-out) both; }
 /* A toggled icon gives a small spring. */
 .pop { animation: pop 360ms var(--ease-spring) both; }
 
@@ -238,5 +252,5 @@ html:lang(th) body { font-weight: 400; line-height: 1.7; }
 h1:lang(th), h2:lang(th) { line-height: 1.35; }
 h3:lang(th), .leading-tight:lang(th) { line-height: 1.45; }
 /* Mitr is heavier than Chillax: one step lighter makes the two match. */
-.btn:lang(th), .pill:lang(th), .font-semibold:lang(th) { font-weight: 500; }
+.btn:lang(th), .pill:lang(th), .tile:lang(th), .font-semibold:lang(th) { font-weight: 500; }
 .btn:lang(th), .pill:lang(th) { line-height: 1.5; }

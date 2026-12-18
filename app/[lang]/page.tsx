@@ -20,9 +20,9 @@ export default async function Home({ params: { lang } }: LangParams) {
   return (
     <>
       <Navbar lang={lang} isLoggedIn={false} className="sticky top-0" />
-      <Band />
-      <FreshCharacters lang={lang} characters={characters} />
+      <Band lang={lang} />
       <HowItWorksSection lang={lang} />
+      <FreshCharacters lang={lang} characters={characters} />
       <StoryStats lang={lang} />
       <StartBand lang={lang} />
       <Footer lang={lang} />

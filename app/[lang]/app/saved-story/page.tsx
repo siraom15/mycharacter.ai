@@ -8,6 +8,7 @@ export default function SavedStory({ params }: LangParams) {
       title={t("story.saved.title")}
       description={t("story.saved.body")}
       path="/me/saved"
+      tone="tan"
       showCreateStory={false}
     />
   );

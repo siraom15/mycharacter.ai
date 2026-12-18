@@ -4,6 +4,9 @@ import type { GenerationUsage, StyleOption } from "@/interface";
 import { useApi } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/i18n-provider";
 
+// Each style pops into its own accent when it is the chosen one.
+const TONES = ["", "tile--coral", "tile--mint", "tile--blue"];
+
 interface StylePickerProps {
   value: string | null;
   onChange: (id: string) => void;
@@ -22,15 +25,15 @@ export function StylePicker({ value, onChange, disabled }: StylePickerProps) {
   return (
     <fieldset className="grid gap-3" disabled={disabled}>
       <legend className="mb-3 text-sm font-semibold text-ink-2">{t("character.style")}</legend>
-      <div className="flex flex-wrap gap-2">
-        {styles.map((style) => (
+      <div className="flex flex-wrap gap-2.5">
+        {styles.map((style, i) => (
           <button
             key={style.id}
             type="button"
             title={styleHint(style.id)}
             aria-pressed={selected === style.id}
             onClick={() => onChange(style.id)}
-            className="pill"
+            className={`tile ${TONES[i % TONES.length]} !text-[length:var(--text-md)]`}
           >
             {styleLabel(style.id)}
           </button>
