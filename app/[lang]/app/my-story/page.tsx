@@ -8,6 +8,7 @@ export default function MyStory({ params }: LangParams) {
       title={t("story.mine.title")}
       description={t("story.mine.body")}
       path="/me/stories"
+      tone="meadow"
     />
   );
 }

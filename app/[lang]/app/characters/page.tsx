@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { Metadata } from "next";
 import { CharacterGallery } from "@/components/character/character-gallery";
 import { Loading } from "@/components/ui/loading";
+import { PageHeader } from "@/components/paper/page-header";
 import { getT, type LangParams } from "@/lib/i18n/server";
 
 export function generateMetadata({ params }: LangParams): Metadata {
@@ -13,10 +14,7 @@ export default function CharactersPage({ params }: LangParams) {
   const t = getT(params.lang);
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-[var(--gutter)] py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="text-3xl">{t("character.label")}</h1>
-        <p className="text-ink-2">{t("character.gallery.body")}</p>
-      </header>
+      <PageHeader title={t("character.label")} description={t("character.gallery.body")} tone="meadow" seed={17} />
       <Suspense fallback={<Loading type="card" />}>
         <CharacterGallery />
       </Suspense>

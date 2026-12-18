@@ -14,17 +14,23 @@ interface NavbarProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
-/** The slab: a torn paper bar with the wordmark and the page's one or two actions. */
+/** The slab: a torn strip of card stock with the wordmark, two tabs and the page's one action. */
 export function Navbar({ lang, isLoggedIn, action, className, ...props }: NavbarProps) {
   const t = getT(lang);
   return (
     <header className={cn("sheet relative z-[var(--z-sticky-nav)]", className)} {...props}>
-      <div className="paper-2 torn-bottom pb-2">
+      <div className="paper-stock torn-bottom pb-2">
         <nav className="container flex h-[var(--nav-height)] items-center justify-between gap-2 sm:gap-6" aria-label={t("nav.main")}>
           <a href="/" className="wordmark max-sm:text-base" aria-label={t("common.home")}>
             MyCharacter.AI
           </a>
           <div className="flex items-center gap-1 sm:gap-3">
+            <Link href="/app/all-story" className="btn btn--sm btn--tab max-md:hidden">
+              {t("nav.allStories")}
+            </Link>
+            <Link href="/app/characters" className="btn btn--sm btn--tab max-md:hidden">
+              {t("nav.characters")}
+            </Link>
             <LanguageSwitch variant="button" />
             <ThemeToggle variant="icon" />
             <Link
@@ -42,7 +48,7 @@ export function Navbar({ lang, isLoggedIn, action, className, ...props }: Navbar
                 </Button>
               </form>
             ) : (
-              <Link href={action?.href ?? "/app/all-story"} className="btn btn--ink btn--sm">
+              <Link href={action?.href ?? "/app/my-story"} className="btn btn--sm">
                 {action?.label ?? t("nav.app")}
               </Link>
             )}

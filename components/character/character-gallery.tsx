@@ -108,7 +108,7 @@ export function CharacterGallery() {
       </div>
 
       {error ? (
-        <div className="paper-2 flex flex-col items-start gap-4 rounded-card p-10" role="alert">
+        <div className="card flex flex-col items-start gap-4 rounded-card p-10" role="alert">
           <p>{errorText(error)}</p>
           <Button variant="outline" size="sm" onClick={() => mutate()}>
             {t("common.tryAgain")}
@@ -146,14 +146,14 @@ export function CharacterGallery() {
         )
       ) : (
         <>
-          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-6">
             {characters.map((c, i) => (
-              <div key={c.id} className="rise flex flex-col gap-1" style={{ "--i": i % PAGE > 12 ? 12 : i % PAGE } as React.CSSProperties}>
+              <div key={c.id} className="rise flex flex-col gap-2" style={{ "--i": i % PAGE > 12 ? 12 : i % PAGE } as React.CSSProperties}>
                 <CharacterDetailDialog
                   character={c}
                   story={{ id: c.story.id, name: c.story.name, owner: c.owner.username }}
                 />
-                <Link href={`/app/story/${c.story.id}`} className="link px-1 text-sm" lang={langOf(c.story.name)}>
+                <Link href={`/app/story/${c.story.id}`} className="link px-4 text-sm" lang={langOf(c.story.name)}>
                   {c.story.name}
                 </Link>
               </div>

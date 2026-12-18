@@ -44,7 +44,7 @@ export function CoverImage({ src, alt, width, height, aspectRatio = "portrait", 
     <div className={cn("flex flex-col gap-4", className)}>
       <div
         className={cn(
-          "paper-2 relative overflow-hidden rounded-card",
+          "paper-2 relative overflow-hidden rounded-stock",
           aspectRatio === "portrait" ? "aspect-[3/4]" : "aspect-square",
         )}
       >

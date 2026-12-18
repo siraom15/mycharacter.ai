@@ -51,11 +51,11 @@ export default function AvatarForm({
           height={size}
           src={url}
           alt={t("profile.avatar")}
-          className="rounded-pill object-cover"
+          className="rounded-card object-cover"
           style={{ height: size, width: size }}
         />
       ) : (
-        <div className="paper-2 rounded-pill" style={{ height: size, width: size }} aria-hidden="true" />
+        <div className="grained rounded-card bg-sugar" style={{ height: size, width: size }} aria-hidden="true" />
       )}
       <div>
         <Label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>

@@ -15,6 +15,7 @@ import { StoryForm, type StoryFormValues } from "@/components/story/story-form";
 import type { Profile, StoryDetail } from "@/interface";
 import { ApiClientError, apiFetch, jsonBody, useApi, useRefreshStoryLists } from "@/lib/api/client";
 import { safeNext } from "@/lib/auth/redirect";
+import { Garden } from "@/components/paper/garden";
 import { HowItWorks } from "./how-it-works";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { LanguageSwitch } from "@/components/i18n/language-switch";
@@ -126,7 +127,9 @@ export function WelcomeFlow() {
   if (isLoading || (!data && !error)) return <Loading />;
 
   return (
-    <div className="mx-auto flex max-w-[960px] flex-col gap-10 px-[var(--gutter)] py-10">
+    <div className="relative isolate min-h-dvh overflow-x-clip">
+      <Garden className="-z-10 h-[240px]" seed={19} />
+      <div className="mx-auto flex max-w-[1080px] flex-col gap-10 px-[var(--gutter)] pb-[280px] pt-8">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <span className="wordmark">MyCharacter.AI</span>
         <div className="flex items-center gap-3">
@@ -144,8 +147,8 @@ export function WelcomeFlow() {
               <span
                 className={
                   i === step
-                    ? "inline-flex min-h-[36px] items-center rounded-pill bg-ink px-4 text-sm font-semibold text-paper"
-                    : "inline-flex min-h-[36px] items-center rounded-pill bg-paper-3 px-4 text-sm font-semibold text-ink-2"
+                    ? "inline-flex min-h-[42px] items-center rounded-[12px] bg-ink px-4 text-sm font-semibold text-paper"
+                    : "inline-flex min-h-[42px] items-center rounded-[12px] bg-paper-3 px-4 text-sm font-semibold text-ink-2"
                 }
                 aria-current={i === step ? "step" : undefined}
               >
@@ -168,6 +171,8 @@ export function WelcomeFlow() {
             <p role="alert">{errorText(error)}</p>
           ) : (
             <>
+              <div className="sheet max-w-2xl">
+              <div className="curl paper-stock flex flex-col gap-8 rounded-[28px] p-6 sm:p-10">
               <AvatarForm url={profile?.avatar_url ?? null} size={120} onUploaded={(p) => mutate({ data: p }, false)} />
               <form onSubmit={saveProfile} noValidate className="flex max-w-md flex-col gap-5">
                 <div className="grid gap-2">
@@ -210,6 +215,8 @@ export function WelcomeFlow() {
                   </ButtonLoading>
                 </div>
               </form>
+              </div>
+              </div>
             </>
           )}
         </section>
@@ -244,10 +251,10 @@ export function WelcomeFlow() {
             </p>
           </div>
           <div className="grid gap-10 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)]">
-            <div className="paper-stock rounded-card p-6 shadow-[var(--shadow-card)] sm:p-10">
+            <div className="card p-6 sm:p-10">
               <StoryForm submitLabel={t("welcome.start.create")} onSubmit={createFirstStory} />
             </div>
-            <div className="paper-2 flex flex-col items-start justify-center gap-4 rounded-card p-6 sm:p-10">
+            <div className="grained flex flex-col items-start justify-center gap-4 rounded-[32px] bg-sugar p-6 sm:p-10">
               <h2 className="text-2xl">{t("welcome.look.title")}</h2>
               <p className="text-ink-2">{t("welcome.look.body")}</p>
               <div className="flex flex-wrap gap-3">
@@ -277,6 +284,7 @@ export function WelcomeFlow() {
           ),
         })}
       </p>
+      </div>
     </div>
   );
 }

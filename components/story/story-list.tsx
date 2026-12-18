@@ -46,7 +46,7 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
       {isLoading ? (
         <Loading type="card" />
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,200px),1fr))] gap-8">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-6">
           {!search && showCreateStory && <StoryCreationDialog className="w-full" />}
           {filteredStories.length > 0 ? (
             filteredStories.map((story: Story, i) => (

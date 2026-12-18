@@ -31,10 +31,10 @@ export function CharacterCreationDialog({ storyId, onCreated, className, ...prop
   return (
     <div
       {...props}
-      className={cn("paper-2 flex min-h-[240px] flex-col items-start justify-end gap-3 rounded-card p-6", className)}
+      className={cn("grained flex min-h-[260px] flex-col items-start justify-end gap-3 rounded-card bg-brand p-6 text-brand-ink", className)}
     >
-      <h3 className="text-xl">{t("character.add")}</h3>
-      <p className="text-ink-2">{t("character.add.body")}</p>
+      <h3 className="text-2xl">{t("character.add")}</h3>
+      <p className="mb-2">{t("character.add.body")}</p>
       <Dialog
         open={open}
         onOpenChange={(next) => {
@@ -43,7 +43,7 @@ export function CharacterCreationDialog({ storyId, onCreated, className, ...prop
         }}
       >
         <DialogTrigger asChild>
-          <Button size="sm">{t("character.add.open")}</Button>
+          <Button variant="outline">{t("character.add.open")}</Button>
         </DialogTrigger>
         <DialogContent className="max-w-xl">
           <DialogHeader>

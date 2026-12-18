@@ -18,10 +18,10 @@ export function CharacterCard({
   height: number;
 }) {
   return (
-    <div className={cn("flex flex-col gap-3", className)} {...props}>
+    <div className={cn("card flex h-full flex-col gap-3 p-3 pb-5", className)} {...props}>
       <CoverImage src={character.cover_url} alt={character.name} width={width} height={height} aspectRatio={aspectRatio} />
       <div className="flex flex-col gap-1 px-1">
-        <h3 className="text-lg leading-tight" lang={langOf(character.name)}>{character.name}</h3>
+        <h3 className="text-xl leading-tight" lang={langOf(character.name)}>{character.name}</h3>
         <p className="text-sm text-ink-soft" lang={langOf(character.prompt)}>
           {clip(character.prompt, 100)}
         </p>
