@@ -10,6 +10,7 @@ type CharacterRow = {
   story_id: string;
   name: string;
   prompt: string | null;
+  note?: string | null;
   cover: string | null;
   style: string | null;
   model: string | null;
@@ -33,7 +34,8 @@ type StoryRow = {
 // profiles, so a bare `profiles(...)` embed is ambiguous (PostgREST error PGRST201).
 export const STORY_SELECT =
   "id, owner, name, description, cover, is_public, likes, views, created_at, profiles!stories_owner_fkey(id, username)";
-const CHARACTER_SELECT = "id, story_id, name, prompt, cover, style, model, seed, created_at";
+// Every column, so a database still waiting for the newest migration (note) keeps answering.
+const CHARACTER_SELECT = "*";
 
 function toStory(row: StoryRow, urls: Map<string, string>): Story {
   return {
@@ -55,6 +57,7 @@ function toCharacter(row: CharacterRow, urls: Map<string, string>): Character {
     story_id: row.story_id,
     name: row.name,
     prompt: row.prompt ?? "",
+    note: row.note ?? "",
     cover_url: row.cover ? urls.get(row.cover) ?? null : null,
     style: row.style,
     model: row.model,

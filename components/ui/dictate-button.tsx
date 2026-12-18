@@ -5,6 +5,7 @@ import { MicrophoneIcon, StopIcon } from "@heroicons/react/24/outline";
 import { useToast } from "@/components/ui/use-toast";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf, type Lang } from "@/lib/i18n/config";
+import { cn } from "@/lib/utils";
 import type { MessageKey } from "@/lib/i18n/translate";
 
 // The browser's speech recognition; TypeScript has no types for it.
@@ -37,22 +38,31 @@ const ERRORS: Record<string, MessageKey> = {
   network: "dictate.network",
 };
 
+// The language chosen and the button listening are shared by every field on the page.
+let pickedLang: Lang | null = null;
+const pickers = new Set<(lang: Lang) => void>();
+let stopOther: (() => void) | null = null;
+
 interface DictateButtonProps {
+  /** The field's label, for people who can't see which field the button belongs to. */
+  field: string;
   /** What is written already; speech is added after it. */
   value: string;
   onText: (text: string) => void;
   onListening?: (listening: boolean) => void;
   maxLength: number;
+  /** One line: shown as an icon, and without the full stop some browsers add. */
+  singleLine?: boolean;
   disabled?: boolean;
 }
 
 /** Writes what you say into a field, in Thai or English. Hidden where the browser can't do it. */
-export function DictateButton({ value, onText, onListening, maxLength, disabled }: DictateButtonProps) {
+export function DictateButton({ field, value, onText, onListening, maxLength, singleLine, disabled }: DictateButtonProps) {
   const { t, lang: pageLang } = useI18n();
   const { toast } = useToast();
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
-  const [picked, setPicked] = useState<Lang | null>(null);
+  const [picked, setPicked] = useState<Lang | null>(pickedLang);
   const current = useRef<Recognition | null>(null);
   // Speak the language already written, else the page's, unless one was picked.
   const spoken: Lang = picked ?? (value.trim() ? langOf(value) ?? "en" : pageLang);
@@ -88,6 +98,15 @@ export function DictateButton({ value, onText, onListening, maxLength, disabled 
     };
   }, []);
 
+  useEffect(() => {
+    pickers.add(setPicked);
+    return () => void pickers.delete(setPicked);
+  }, []);
+  const pick = (lang: Lang) => {
+    pickedLang = lang;
+    pickers.forEach((set) => set(lang));
+  };
+
   // Drawing or saving has begun: late words must not change what was sent.
   useEffect(() => {
     if (disabled) abort();
@@ -97,6 +116,9 @@ export function DictateButton({ value, onText, onListening, maxLength, disabled 
     const w = window as RecognitionWindow;
     const Engine = w.SpeechRecognition ?? w.webkitSpeechRecognition;
     if (!Engine) return;
+    // The microphone can only listen for one field at a time.
+    stopOther?.();
+    stopOther = abort;
     const before = value.trim() ? `${value.trim()} ` : "";
     const r = new Engine();
     r.lang = SPOKEN[spoken].code;
@@ -105,7 +127,7 @@ export function DictateButton({ value, onText, onListening, maxLength, disabled 
     r.continuous = !/Android/i.test(navigator.userAgent);
     r.onresult = (e) => {
       const said = Array.from(e.results, (result) => result[0].transcript.trim()).filter(Boolean).join(" ");
-      onText((before + said).slice(0, maxLength));
+      onText((before + (singleLine ? said.replace(/[.。]+$/, "") : said)).slice(0, maxLength));
     };
     r.onerror = (e) => {
       if (e.error === "aborted") return;
@@ -141,15 +163,17 @@ export function DictateButton({ value, onText, onListening, maxLength, disabled 
           disabled={disabled}
           aria-label={t("dictate.language", { current: SPOKEN[spoken].name, next: SPOKEN[other].name })}
           title={t("dictate.language", { current: SPOKEN[spoken].name, next: SPOKEN[other].name })}
-          onClick={() => setPicked(other)}
+          onClick={() => pick(other)}
         >
           {SPOKEN[spoken].short}
         </button>
       )}
       <button
         type="button"
-        className={listening ? "btn btn--sm btn--danger" : "btn btn--sm"}
+        className={cn("btn btn--sm", listening && "btn--danger", singleLine && "btn--icon")}
         disabled={disabled}
+        aria-label={t(listening ? "dictate.stop.field" : "dictate.start.field", { field })}
+        title={t(listening ? "dictate.stop" : "dictate.start")}
         onClick={listening ? () => current.current?.stop() : start}
       >
         {listening ? (
@@ -157,7 +181,7 @@ export function DictateButton({ value, onText, onListening, maxLength, disabled 
         ) : (
           <MicrophoneIcon className="h-5 w-5 shrink-0" aria-hidden="true" />
         )}
-        {listening ? t("dictate.stop") : t("dictate.start")}
+        {!singleLine && t(listening ? "dictate.stop" : "dictate.start")}
       </button>
     </div>
   );
