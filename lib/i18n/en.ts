@@ -293,13 +293,16 @@ export const en = {
   "character.remove.done": "{name} was removed from this story",
   "character.remove.failed": "Couldn't remove {name}",
 
-  // Read aloud
-  "listen.play": "Listen",
-  "listen.stop": "Stop",
-  "listen.noThai": "This device has no Thai voice",
-  "listen.noEnglish": "This device has no English voice",
-  "listen.noVoice.body": "Add one in your device's speech or language settings, or try another browser.",
-  "listen.failed": "Couldn't read that aloud",
+  // Speaking instead of typing
+  "dictate.start": "Speak",
+  "dictate.stop": "Stop",
+  "dictate.listening": "Listening… say what they look like.",
+  "dictate.language": "Speaking {current}. Switch to {next}",
+  "dictate.failed": "Couldn't hear you",
+  "dictate.blocked": "Allow the microphone for this site in your browser, then try again.",
+  "dictate.noMicrophone": "No microphone was found. Connect one, then try again.",
+  "dictate.noSpeech": "Nothing was heard. Try again a little closer to the microphone.",
+  "dictate.network": "Speech needs an internet connection. Check it and try again.",
 
   // Styles
   "style.storybook": "Storybook",

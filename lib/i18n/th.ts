@@ -293,13 +293,16 @@ export const th: Messages = {
   "character.remove.done": "นำ {name} ออกจากเรื่องนี้แล้ว",
   "character.remove.failed": "นำ {name} ออกไม่สำเร็จ",
 
-  // Read aloud
-  "listen.play": "ฟังเสียง",
-  "listen.stop": "หยุด",
-  "listen.noThai": "อุปกรณ์นี้ไม่มีเสียงภาษาไทย",
-  "listen.noEnglish": "อุปกรณ์นี้ไม่มีเสียงภาษาอังกฤษ",
-  "listen.noVoice.body": "เพิ่มเสียงได้ในการตั้งค่าเสียงพูดหรือภาษาของอุปกรณ์ หรือลองเบราว์เซอร์อื่น",
-  "listen.failed": "อ่านออกเสียงไม่สำเร็จ",
+  // Speaking instead of typing
+  "dictate.start": "พูด",
+  "dictate.stop": "หยุด",
+  "dictate.listening": "กำลังฟัง… บอกได้เลยว่าหน้าตาเป็นอย่างไร",
+  "dictate.language": "กำลังใช้ภาษา {current} เปลี่ยนเป็น {next}",
+  "dictate.failed": "ฟังเสียงไม่สำเร็จ",
+  "dictate.blocked": "อนุญาตให้เว็บไซต์นี้ใช้ไมโครโฟนในเบราว์เซอร์ แล้วลองอีกครั้ง",
+  "dictate.noMicrophone": "ไม่พบไมโครโฟน เชื่อมต่อแล้วลองอีกครั้ง",
+  "dictate.noSpeech": "ไม่ได้ยินเสียง ลองพูดใกล้ไมโครโฟนอีกนิด",
+  "dictate.network": "การพูดต้องใช้อินเทอร์เน็ต ตรวจสอบแล้วลองอีกครั้ง",
 
   // Styles
   "style.storybook": "หนังสือนิทาน",

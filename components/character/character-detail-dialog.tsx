@@ -21,7 +21,6 @@ import type { Character } from "@/interface";
 import { apiFetch } from "@/lib/api/client";
 import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
-import { ListenButton } from "@/components/ui/listen-button";
 import { CharacterCard } from "./character-card";
 import { CharacterComposer } from "./character-composer";
 import { NoPicture } from "./no-picture";
@@ -125,11 +124,6 @@ export function CharacterDetailDialog({ character, canEdit, onUpdated, onDeleted
             <div className="flex flex-col gap-1">
               <dt className="text-sm text-ink-soft">{t("character.description")}</dt>
               <dd className="whitespace-pre-line" lang={langOf(character.prompt)}>{character.prompt || t("character.description.none")}</dd>
-              {character.prompt && (
-                <dd className="pt-1">
-                  <ListenButton text={character.prompt} />
-                </dd>
-              )}
             </div>
             {character.style && (
               <div className="flex flex-col gap-1">
