@@ -57,7 +57,7 @@ export const CharacterList = ({
         </div>
       </div>
       {isLoading ? (
-        <Loading type="card" />
+        <Loading type="cards" label={t("character.loading")} />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-6">
           {!search && showCreateCharacter && (

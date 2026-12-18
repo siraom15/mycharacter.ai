@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import Image from "next/image";
+import { ArrowPathIcon } from "@heroicons/react/24/outline";
+import { FadeImage } from "@/components/ui/fade-image";
 import { Label } from "@/components/ui/label";
 import { useToast } from "@/components/ui/use-toast";
 import type { Profile } from "@/interface";
@@ -46,19 +47,15 @@ export default function AvatarForm({
   return (
     <div className="flex flex-wrap items-center gap-6">
       {url ? (
-        <Image
-          width={size}
-          height={size}
-          src={url}
-          alt={t("profile.avatar")}
-          className="rounded-card object-cover"
-          style={{ height: size, width: size }}
-        />
+        <div className="relative overflow-hidden rounded-card" style={{ height: size, width: size }}>
+          <FadeImage width={size} height={size} src={url} alt={t("profile.avatar")} className="h-full w-full object-cover" />
+        </div>
       ) : (
         <div className="grained rounded-card bg-sugar" style={{ height: size, width: size }} aria-hidden="true" />
       )}
       <div>
         <Label htmlFor={inputId} className="btn btn--sm" aria-busy={uploading || undefined}>
+          {uploading && <ArrowPathIcon className="h-5 w-5 motion-safe:animate-spin" aria-hidden="true" />}
           {uploading ? t("profile.avatar.uploading") : t("profile.avatar.upload")}
         </Label>
         <input

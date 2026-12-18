@@ -125,7 +125,7 @@ export default function StoryPage({ params }: { params: { id: string } }) {
   };
 
   // No data and no error yet is still loading, never an error.
-  if (isLoading || (!data && !error)) return <Loading />;
+  if (isLoading || (!data && !error)) return <Loading type="story" label={t("story.loadingOne")} />;
 
   // A malformed link (rejected as invalid) is, to the reader, a story that isn't there.
   const notFound = error?.status === 404 || error?.code === "validation_error";

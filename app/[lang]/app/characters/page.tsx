@@ -15,7 +15,7 @@ export default function CharactersPage({ params }: LangParams) {
   return (
     <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-[var(--gutter)] py-10">
       <PageHeader title={t("character.label")} description={t("character.gallery.body")} tone="meadow" seed={17} />
-      <Suspense fallback={<Loading type="card" />}>
+      <Suspense fallback={<Loading type="cards" label={t("character.loading")} />}>
         <CharacterGallery />
       </Suspense>
     </div>

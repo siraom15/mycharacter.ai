@@ -5,6 +5,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { useState } from "react";
 import { Loading } from "../ui/loading";
+import { Skeleton } from "../ui/skeleton";
 import { StoryCreationDialog } from "./story-creation-dialog";
 import { StoryCard } from "./story-card";
 import { EmptyPlaceholder } from "../ui/empty-placeholder";
@@ -24,7 +25,11 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
   return (
     <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <h2 className="text-2xl num">{t("story.count", { n: filteredStories.length })}</h2>
+        {isLoading ? (
+          <Skeleton className="h-9 w-36" aria-hidden="true" />
+        ) : (
+          <h2 className="text-2xl num">{t("story.count", { n: filteredStories.length })}</h2>
+        )}
         <div className="flex w-full max-w-sm items-center gap-2">
           <label htmlFor="story-search" className="visually-hidden">
             {t("story.search")}
@@ -44,7 +49,7 @@ export const StoryList = ({ stories, isLoading, showCreateStory = true }: StoryL
         </div>
       </div>
       {isLoading ? (
-        <Loading type="card" />
+        <Loading type="cards" label={t("story.loading")} />
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,230px),1fr))] gap-6">
           {!search && showCreateStory && <StoryCreationDialog className="w-full" />}

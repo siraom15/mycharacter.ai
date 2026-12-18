@@ -234,6 +234,11 @@
 /* Flowers come up out of the ground on load; the hill in front hides the start. */
 @keyframes grow { from { translate: 0 60%; } to { translate: 0 0; } }
 .plant { animation: grow 900ms var(--ease-out) both; }
+/* Loading: the sheets wait a moment before showing, so a fast answer never flickers. */
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+.loading-in { animation: fade-in 200ms var(--ease-out) 120ms both; }
+@keyframes hop { 0%, 60%, 100% { translate: 0 0; } 30% { translate: 0 -0.35em; } }
+.hop { animation: hop 1.1s var(--ease-in-out) infinite; animation-delay: calc(var(--i, 0) * 130ms); }
 /* A toggled icon gives a small spring. */
 .pop { animation: pop 360ms var(--ease-spring) both; }
 

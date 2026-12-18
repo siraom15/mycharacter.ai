@@ -55,7 +55,7 @@ export default function AccountForm() {
   };
 
   // No data and no error yet is still loading, never an error.
-  if (isLoading || (!data && !error)) return <Loading />;
+  if (isLoading || (!data && !error)) return <Loading type="form" label={t("profile.loading")} />;
   if (error || !profile) {
     return (
       <div className="card flex flex-col items-start gap-4 rounded-card p-10" role="alert">

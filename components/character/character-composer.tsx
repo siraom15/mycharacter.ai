@@ -1,9 +1,10 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
 import Link from "next/link";
 
+import { BloomLoader } from "@/components/ui/bloom-loader";
+import { FadeImage } from "@/components/ui/fade-image";
 import { ButtonLoading } from "@/components/ui/button-loading";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +18,27 @@ import { useI18n } from "@/components/i18n/i18n-provider";
 import { langOf } from "@/lib/i18n/config";
 
 const NEW_STORY = "__new__";
+
+/** What shows on the picture while it is drawn; says so if it takes long. */
+function Drawing({ over }: { over: boolean }) {
+  const { t } = useI18n();
+  const [slow, setSlow] = React.useState(false);
+  React.useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), 9000);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <div
+      className={cn(
+        "absolute inset-0 flex flex-col items-center justify-center gap-3 p-6 text-center",
+        over ? "bg-[color-mix(in_oklab,var(--color-paper)_86%,transparent)]" : "pb-24",
+      )}
+    >
+      <BloomLoader label={t("character.drawing")} className="flex-col" />
+      {slow && <p className="text-sm text-ink-2">{t("character.drawing.slow")}</p>}
+    </div>
+  );
+}
 
 interface CharacterComposerProps {
   /** Save into this story. Without it, the composer asks which story (or a new one). */
@@ -36,7 +58,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
   const { toast } = useToast();
   const { t, rich, errorText } = useI18n();
   const refreshLists = useRefreshStoryLists();
-  const { data: usageData, mutate: mutateUsage } = useGenerationUsage();
+  const { data: usageData, isLoading: usageLoading, mutate: mutateUsage } = useGenerationUsage();
   const usage = usageData?.data;
   // Only the Quick Generate page needs the caller's stories.
   const { data: storiesData, isLoading: storiesLoading } = useApi<Story[]>(storyId ? null : "/me/stories?limit=50");
@@ -169,7 +191,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
       aria-busy={generating || undefined}
     >
       {generated ? (
-        <Image
+        <FadeImage
           key={generated.generation_id}
           className="tear-in h-full w-full object-cover"
           src={generated.image_url}
@@ -180,13 +202,11 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
       ) : (
         <div className="flex h-full w-full items-center justify-center p-6 pb-24 text-center text-xl font-semibold leading-tight text-ink">
           <Garden variant="low" sparse seed={12} className="-z-10 h-[22%]" />
-          {generating ? (
-            <span className="motion-safe:animate-pulse">{t("character.drawing")}</span>
-          ) : (
-            <span>{t("character.preview")}</span>
-          )}
+          {!generating && <span>{t("character.preview")}</span>}
         </div>
       )}
+      {/* Also covers the last picture while a new one is drawn. */}
+      {generating && <Drawing over={!!generated} />}
     </div>
   );
 
@@ -239,7 +259,7 @@ export function CharacterComposer({ storyId, layout = "dialog", onSaved }: Chara
           )}
         </div>
         <StylePicker value={style} onChange={setStyle} disabled={busy} />
-        <UsageNote usage={usage} />
+        <UsageNote usage={usage} isLoading={usageLoading} />
         <div className="flex flex-wrap gap-3">
           <ButtonLoading
             type="submit"
